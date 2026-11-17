@@ -1,0 +1,25 @@
+{
+  "name": "terraway",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TERRAWAY: a curated adventure and exploration travel brand for Indonesia (frontend portfolio project).",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.0",
+    "@fontsource-variable/playfair-display": "^5.3.0",
+    "astro": "^7.4.12",
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/leaflet": "^1.9.22",
+    "playwright-core": "^1.65.1",
+    "typescript": "^6.0.3"
+  }
+}

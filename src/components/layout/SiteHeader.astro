@@ -1,0 +1,393 @@
+---
+/**
+ * Sticky site header. Over a photographic hero it starts transparent with ivory text (tone="overlay")
+ * and turns into a solid ivory bar once the page scrolls. On pages without a dark hero it starts solid.
+ * Below 64rem the links move into a modal <dialog> drawer (native focus trap and Escape to close).
+ */
+import { contactNav, isActive, mainNav, site } from '../../lib/site';
+
+interface Props {
+  tone?: 'overlay' | 'solid';
+}
+
+const { tone = 'solid' } = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<header class="site-header" data-tone={tone} data-site-header>
+  <div class="site-header__inner container">
+    <a class="wordmark" href="/" aria-label={`${site.name}, home`}>
+      TERRAWAY
+    </a>
+
+    <nav class="site-nav" aria-label="Main">
+      <ul role="list">
+        {
+          mainNav.map((item) => (
+            <li>
+              <a href={item.href} class="site-nav__link" aria-current={isActive(item, path) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <a
+      class="site-header__contact"
+      href={contactNav.href}
+      aria-current={isActive(contactNav, path) ? 'page' : undefined}
+    >
+      {contactNav.label}
+    </a>
+
+    <button class="menu-button" type="button" aria-haspopup="dialog" aria-controls="site-drawer" data-drawer-open>
+      <span class="menu-button__lines" aria-hidden="true"><span></span><span></span></span>
+      <span>Menu</span>
+    </button>
+  </div>
+</header>
+
+<dialog class="drawer" id="site-drawer" aria-label="Site menu" data-drawer>
+  <div class="drawer__panel">
+    <div class="drawer__top">
+      <a class="wordmark" href="/">TERRAWAY</a>
+      <button class="drawer__close" type="button" data-drawer-close>
+        <span class="visually-hidden">Close menu</span>
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="1.5" /></svg>
+      </button>
+    </div>
+    <nav aria-label="Main (menu)">
+      <ol class="drawer__list" role="list">
+        {
+          [{ label: 'Home', href: '/' }, ...mainNav].map((item, i) => (
+            <li>
+              <a
+                href={item.href}
+                class="drawer__link"
+                aria-current={(item.href === '/' ? path === '/' : isActive(item, path)) ? 'page' : undefined}
+              >
+                <span class="drawer__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <div class="drawer__foot">
+      <a class="btn btn--accent" href={contactNav.href}>{contactNav.label}</a>
+      <p class="drawer__tagline">{site.tagline}</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  if (header) {
+    const update = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+
+  const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]');
+  const opener = document.querySelector<HTMLButtonElement>('[data-drawer-open]');
+  if (drawer && opener) {
+    opener.addEventListener('click', () => {
+      drawer.showModal();
+      opener.setAttribute('aria-expanded', 'true');
+    });
+    drawer.querySelector('[data-drawer-close]')?.addEventListener('click', () => drawer.close());
+    // A click on the backdrop lands on the dialog element itself, outside the panel.
+    drawer.addEventListener('click', (event) => {
+      if (event.target === drawer) drawer.close();
+    });
+    drawer.addEventListener('close', () => {
+      opener.setAttribute('aria-expanded', 'false');
+      opener.focus();
+    });
+    // Close if the viewport grows past the drawer breakpoint while it is open.
+    window.matchMedia('(min-width: 64rem)').addEventListener('change', (e) => {
+      if (e.matches && drawer.open) drawer.close();
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--nav-height);
+    color: var(--text-primary);
+    view-transition-name: site-header;
+    transition:
+      background-color 280ms var(--ease-out),
+      color 280ms var(--ease-out),
+      box-shadow 280ms var(--ease-out);
+  }
+
+  .site-header[data-tone='solid'],
+  .site-header.is-scrolled {
+    background: rgb(247 244 236 / 0.96);
+    box-shadow: 0 1px 0 var(--border);
+    color: var(--text-primary);
+  }
+
+  .site-header[data-tone='overlay']:not(.is-scrolled) {
+    color: var(--ivory);
+    background: linear-gradient(to bottom, rgb(20 28 23 / 0.45), rgb(20 28 23 / 0));
+  }
+
+  .site-header[data-tone='overlay']:not(.is-scrolled) :focus-visible {
+    outline-color: var(--text-accent-on-dark);
+  }
+
+  .site-header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.3rem;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    color: inherit;
+    padding-block: 0.6rem;
+    margin-right: auto;
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: clamp(1.25rem, 2.2vw, 2.25rem);
+  }
+
+  .site-nav__link,
+  .site-header__contact {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .site-nav__link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.55rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-hover) var(--ease-out);
+  }
+
+  .site-nav__link:hover::after,
+  .site-nav__link[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+
+  .site-nav__link[aria-current='page'] {
+    font-weight: 600;
+  }
+
+  .site-header__contact {
+    padding-inline: 1.1rem;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-control);
+    min-height: 2.5rem;
+    transition:
+      background-color var(--dur-hover) var(--ease-out),
+      color var(--dur-hover) var(--ease-out);
+  }
+
+  .site-header__contact:hover,
+  .site-header__contact[aria-current='page'] {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: var(--ivory);
+  }
+
+  .site-header[data-tone='overlay']:not(.is-scrolled) .site-header__contact:hover {
+    background: var(--ivory);
+    border-color: var(--ivory);
+    color: var(--forest);
+  }
+
+  .menu-button {
+    display: none;
+    align-items: center;
+    gap: 0.65rem;
+    min-height: 2.75rem;
+    padding: 0 0.25rem;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .menu-button__lines {
+    display: grid;
+    gap: 5px;
+    width: 22px;
+  }
+
+  .menu-button__lines span {
+    height: 1.5px;
+    background: currentColor;
+  }
+
+  .menu-button__lines span:last-child {
+    width: 70%;
+    justify-self: end;
+  }
+
+  @media (max-width: 63.99rem) {
+    .site-nav,
+    .site-header__contact {
+      display: none;
+    }
+
+    .menu-button {
+      display: inline-flex;
+    }
+  }
+
+  /* ---------- Drawer ---------- */
+
+  .drawer {
+    margin: 0 0 0 auto;
+    width: min(26rem, 100%);
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 0;
+    border: 0;
+    background: var(--forest);
+    color: var(--ivory);
+    box-shadow: var(--shadow-layer);
+    transform: translateX(100%);
+    transition:
+      transform 360ms var(--ease-out),
+      overlay 360ms allow-discrete,
+      display 360ms allow-discrete;
+  }
+
+  .drawer[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    .drawer[open] {
+      transform: translateX(100%);
+    }
+  }
+
+  .drawer::backdrop {
+    background: rgb(20 28 23 / 0);
+    transition:
+      background-color 360ms var(--ease-out),
+      overlay 360ms allow-discrete,
+      display 360ms allow-discrete;
+  }
+
+  .drawer[open]::backdrop {
+    background: rgb(20 28 23 / 0.5);
+  }
+
+  @starting-style {
+    .drawer[open]::backdrop {
+      background: rgb(20 28 23 / 0);
+    }
+  }
+
+  :global(html:has(.drawer[open])) {
+    overflow: hidden;
+  }
+
+  .drawer :focus-visible {
+    outline-color: var(--text-accent-on-dark);
+  }
+
+  .drawer__panel {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--gutter) 2rem;
+  }
+
+  .drawer__top {
+    height: var(--nav-height);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .drawer__close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border-dark);
+    border-radius: var(--radius-control);
+    background: none;
+    transition: background-color var(--dur-hover) var(--ease-out);
+  }
+
+  .drawer__close:hover {
+    background: var(--forest-deep);
+  }
+
+  .drawer__list {
+    margin-top: 2rem;
+    border-top: 1px solid var(--border-dark);
+  }
+
+  .drawer__link {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--border-dark);
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+
+  .drawer__link:hover,
+  .drawer__link[aria-current='page'] {
+    color: var(--text-accent-on-dark);
+  }
+
+  .drawer__no {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-inverse-muted);
+  }
+
+  .drawer__foot {
+    margin-top: auto;
+    padding-top: 2.5rem;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .drawer__tagline {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--text-inverse-muted);
+  }
+</style>

@@ -1,0 +1,343 @@
+/* Shared layout and component primitives. Page-specific composition lives in component styles. */
+
+/* ---------- Layout ---------- */
+
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* 4 / 8 / 12 column grid (columns switch in tokens.css). Children place themselves with grid-column. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  column-gap: var(--column-gap);
+}
+
+.section {
+  padding-block: var(--section-space);
+}
+
+.section--tight {
+  padding-block: var(--section-space-tight);
+}
+
+.surface-alt {
+  background: var(--surface-alt);
+  --text-secondary: var(--text-secondary-on-linen);
+}
+
+.surface-strong,
+.on-dark {
+  background: var(--surface-strong);
+  color: var(--text-inverse);
+  --text-primary: var(--text-inverse);
+  --text-secondary: var(--text-inverse-muted);
+  --text-accent-strong: var(--text-accent-on-dark);
+  --border: var(--border-dark);
+  --border-strong: #6c7a6c;
+}
+
+/* ---------- Editorial type ---------- */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.015em;
+}
+
+.h-hero {
+  font-size: var(--step-hero);
+}
+
+.h-section {
+  font-size: var(--step-5);
+}
+
+.h-sub {
+  font-size: var(--step-4);
+}
+
+.h-card {
+  font-size: var(--step-3);
+}
+
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 38em;
+}
+
+.body-copy {
+  color: var(--text-secondary);
+  max-width: 36em;
+}
+
+.body-copy > * + * {
+  margin-top: 1em;
+}
+
+/* Chapter mark: "No. 03" plus a sentence-case label. Sits above section titles. */
+.chapter {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.chapter__no {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15em;
+  color: var(--text-accent-strong);
+  white-space: nowrap;
+}
+
+.chapter__rule {
+  flex: 0 0 2.5rem;
+  height: 1px;
+  align-self: center;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+/* Field-note coordinates: tabular figures so they line up like a survey label. */
+.coords {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.coords::before {
+  content: '';
+  width: 0.45rem;
+  height: 0.45rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  flex: none;
+}
+
+.meta {
+  font-size: var(--step--1);
+  color: var(--text-secondary);
+}
+
+/* ---------- Actions ---------- */
+
+.btn {
+  --btn-bg: var(--forest);
+  --btn-fg: var(--ivory);
+  --btn-border: var(--forest);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius-control);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background-color var(--dur-button) var(--ease-out),
+    color var(--dur-button) var(--ease-out),
+    border-color var(--dur-button) var(--ease-out),
+    transform var(--dur-button) var(--ease-out);
+}
+
+.btn:hover {
+  --btn-bg: var(--forest-deep);
+  --btn-border: var(--forest-deep);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/* Clay is the single accent: used for the one primary action on dark or photographic grounds. */
+.btn--accent {
+  --btn-bg: var(--accent-fill);
+  --btn-border: var(--accent-fill);
+  --btn-fg: var(--ivory);
+}
+
+.btn--accent:hover {
+  --btn-bg: var(--accent-fill-hover);
+  --btn-border: var(--accent-fill-hover);
+}
+
+/* On forest the clay fill needs an edge so the button shape reads against the dark ground. */
+.on-dark .btn--accent {
+  --btn-border: var(--text-accent-on-dark);
+}
+
+.btn--ghost {
+  --btn-bg: transparent;
+  --btn-fg: var(--text-primary);
+  --btn-border: var(--border-strong);
+}
+
+.btn--ghost:hover {
+  --btn-bg: var(--forest);
+  --btn-fg: var(--ivory);
+  --btn-border: var(--forest);
+}
+
+.on-photo .btn--ghost,
+.on-dark .btn--ghost {
+  --btn-fg: var(--ivory);
+  --btn-border: rgb(247 244 236 / 0.6);
+}
+
+.on-photo .btn--ghost:hover,
+.on-dark .btn--ghost:hover {
+  --btn-bg: var(--ivory);
+  --btn-fg: var(--forest);
+  --btn-border: var(--ivory);
+}
+
+/* Inline editorial link: underline grows from the left on hover. */
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 calc(50% + 0.85em);
+  background-repeat: no-repeat;
+  transition:
+    background-size var(--dur-hover) var(--ease-out),
+    color var(--dur-hover) var(--ease-out);
+}
+
+.link:hover {
+  color: var(--text-accent-strong);
+}
+
+.link__mark {
+  width: 1.4rem;
+  height: 1px;
+  background: currentColor;
+  position: relative;
+  transition: width var(--dur-hover) var(--ease-out);
+}
+
+.link__mark::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.link:hover .link__mark {
+  width: 2rem;
+}
+
+/* ---------- Photography ---------- */
+
+.photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--linen);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo--zoom img {
+  transition: transform 900ms var(--ease-out);
+}
+
+a:hover .photo--zoom img,
+.photo--zoom:hover img {
+  transform: scale(1.045);
+}
+
+.credit {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.credit a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.credit a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Motion ---------- */
+
+/* Reveal only once scripts confirm they run; without JS everything is simply visible. */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity var(--dur-reveal) var(--ease-out),
+    transform var(--dur-reveal) var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Gentle, CSS-only parallax on selected images where scroll-driven animations exist. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-parallax] img {
+      height: 112%;
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+  }
+}
+
+@keyframes drift {
+  from {
+    transform: translateY(-6%);
+  }
+  to {
+    transform: translateY(0%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}

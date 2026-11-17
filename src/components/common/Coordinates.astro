@@ -1,0 +1,35 @@
+---
+import { formatCoords, speakCoords, type LatLng } from '../../lib/geo';
+
+interface Props {
+  coords: LatLng;
+  /** optional place name shown before the coordinates */
+  place?: string;
+  class?: string;
+}
+
+const { coords, place, class: className } = Astro.props;
+---
+
+<p class:list={['coords', className]}>
+  {place && <span class="coords__place">{place}</span>}
+  <span aria-hidden="true">{formatCoords(coords)}</span>
+  <span class="visually-hidden">{speakCoords(coords)}</span>
+</p>
+
+<style>
+  .coords__place {
+    font-weight: 600;
+  }
+
+  .coords__place::after {
+    content: '';
+    display: inline-block;
+    width: 1.25rem;
+    height: 1px;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+    background: currentColor;
+    opacity: 0.5;
+  }
+</style>

@@ -1,0 +1,89 @@
+---
+import Photo from '../components/common/Photo.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allPhotos } from '../lib/photos';
+
+const photos = allPhotos().sort((a, b) => a[1].credit.name.localeCompare(b[1].credit.name));
+---
+
+<BaseLayout title="Photography credits" description="Every photograph on the TERRAWAY site, with its photographer.">
+  <section class="credits section container">
+    <header class="credits__head">
+      <h1 class="display h-section">Photography credits</h1>
+      <p class="lede">
+        Every photograph on this site was made by an independent photographer and shared on Unsplash under the
+        Unsplash License. Captions name a specific place only where the photographer recorded it; otherwise they
+        describe what the picture shows.
+      </p>
+    </header>
+
+    <ul class="credits__list" role="list">
+      {
+        photos.map(([key, p]) => (
+          <li class="credits__item">
+            <Photo name={key} sizes="(min-width: 64rem) 160px, 112px" ratio={1} alt="" maxWidth={360} />
+            <div>
+              <p class="credits__caption">{p.caption}</p>
+              <p class="credit">
+                <a href={p.credit.url} target="_blank" rel="noopener">
+                  {p.credit.name}
+                  <span class="visually-hidden"> on Unsplash (opens in a new tab)</span>
+                </a>{' '}
+                / Unsplash
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .credits {
+    padding-top: calc(var(--nav-height) + var(--section-space-tight));
+  }
+
+  .credits__head {
+    display: grid;
+    gap: 1.25rem;
+    margin-bottom: 3rem;
+  }
+
+  .credits__list {
+    display: grid;
+    gap: 1.25rem var(--column-gap);
+  }
+
+  .credits__item {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    align-items: center;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .credits__caption {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    margin-bottom: 0.25rem;
+  }
+
+  @media (min-width: 48rem) {
+    .credits__list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .credits__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .credits__item {
+      grid-template-columns: 6rem 1fr;
+    }
+  }
+</style>

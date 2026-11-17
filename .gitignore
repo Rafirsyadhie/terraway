@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+.evidence/
+# Local agent skills installed for this machine, not part of the site
+.agents/
+.claude/
+skills-lock.json

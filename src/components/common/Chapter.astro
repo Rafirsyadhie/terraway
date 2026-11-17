@@ -1,0 +1,17 @@
+---
+/** Magazine-style section mark: "No. 03 / Featured destinations". */
+interface Props {
+  no: number | string;
+  label: string;
+  class?: string;
+}
+
+const { no, label, class: className } = Astro.props;
+const number = typeof no === 'number' ? String(no).padStart(2, '0') : no;
+---
+
+<p class:list={['chapter', className]}>
+  <span class="chapter__no">No. {number}</span>
+  <span class="chapter__rule" aria-hidden="true"></span>
+  <span>{label}</span>
+</p>

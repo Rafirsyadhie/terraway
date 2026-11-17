@@ -1,0 +1,202 @@
+---
+import { regions } from '../../data/taxonomy';
+import { contactNav, mainNav, site } from '../../lib/site';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer on-dark">
+  <div class="container">
+    <div class="site-footer__lead">
+      <p class="site-footer__statement display">
+        Beyond the ordinary, <em>closer to nature.</em>
+      </p>
+      <a class="btn btn--accent" href={contactNav.href}>{contactNav.label}</a>
+    </div>
+
+    <div class="site-footer__grid">
+      <div class="site-footer__brand">
+        <a class="site-footer__wordmark" href="/">TERRAWAY</a>
+        <p>{site.description}</p>
+      </div>
+
+      <nav class="site-footer__col" aria-labelledby="footer-explore">
+        <h2 id="footer-explore" class="site-footer__heading">Explore</h2>
+        <ul role="list">
+          {mainNav.slice(0, 3).map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav class="site-footer__col" aria-labelledby="footer-read">
+        <h2 id="footer-read" class="site-footer__heading">Read</h2>
+        <ul role="list">
+          {mainNav.slice(3).map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          <li><a href={contactNav.href}>Contact</a></li>
+          <li><a href="/credits">Photography credits</a></li>
+        </ul>
+      </nav>
+
+      <nav class="site-footer__regions" aria-labelledby="footer-regions">
+        <h2 id="footer-regions" class="site-footer__heading">Seven regions</h2>
+        <ol role="list">
+          {
+            regions.map((r, i) => (
+              <li>
+                <a href={`/destinations?region=${r.slug}`}>
+                  <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  {r.name}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </nav>
+    </div>
+
+    <div class="site-footer__base">
+      <p>&copy; {year} TERRAWAY. A demonstration project: journeys, prices and contact details are illustrative.</p>
+      <p>Photography from Unsplash, credited on each image and on the <a href="/credits">credits page</a>.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-top: var(--section-space-tight);
+    padding-bottom: 2rem;
+    font-size: 0.9375rem;
+  }
+
+  .site-footer__lead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-bottom: clamp(2.5rem, 5vw, 4.5rem);
+    border-bottom: 1px solid var(--border-dark);
+  }
+
+  .site-footer__statement {
+    font-size: var(--step-5);
+    max-width: 14em;
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--column-gap);
+    row-gap: 2.5rem;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .site-footer__brand {
+    grid-column: 1 / -1;
+    color: var(--text-inverse-muted);
+    max-width: 30em;
+  }
+
+  .site-footer__wordmark {
+    display: inline-block;
+    margin-bottom: 1rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--ivory);
+    text-decoration: none;
+  }
+
+  .site-footer__col {
+    grid-column: span 2;
+  }
+
+  .site-footer__regions {
+    grid-column: 1 / -1;
+  }
+
+  .site-footer__heading {
+    margin-bottom: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--text-inverse-muted);
+  }
+
+  .site-footer ul a,
+  .site-footer ol a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+
+  .site-footer ul a:hover,
+  .site-footer ol a:hover {
+    color: var(--text-accent-on-dark);
+  }
+
+  .site-footer__regions ol {
+    columns: 2;
+    column-gap: var(--column-gap);
+  }
+
+  .site-footer__regions span {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-inverse-muted);
+  }
+
+  .site-footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-dark);
+    font-size: var(--step--1);
+    color: var(--text-inverse-muted);
+  }
+
+  .site-footer__base a {
+    color: var(--ivory);
+  }
+
+  @media (min-width: 48rem) {
+    .site-footer__brand {
+      grid-column: 1 / span 4;
+    }
+
+    .site-footer__col {
+      grid-column: span 2;
+    }
+
+    .site-footer__regions {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .site-footer__brand {
+      grid-column: 1 / span 4;
+    }
+
+    .site-footer__col:nth-of-type(1) {
+      grid-column: 6 / span 2;
+    }
+
+    .site-footer__col:nth-of-type(2) {
+      grid-column: 8 / span 2;
+    }
+
+    .site-footer__regions {
+      grid-column: 10 / span 3;
+    }
+
+    .site-footer__regions ol {
+      columns: 1;
+    }
+  }
+</style>

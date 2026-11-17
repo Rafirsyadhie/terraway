@@ -1,0 +1,40 @@
+---
+// TODO(phase-2..4): every route that renders this component is replaced by its real page in a later phase.
+// The visible "In progress" label keeps the placeholder honest while the build is underway.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+interface Props {
+  title: string;
+  summary: string;
+  phase: number;
+}
+
+const { title, summary, phase } = Astro.props;
+---
+
+<BaseLayout title={title}>
+  <section class="pending section container">
+    <p class="pending__status">In progress: this page arrives in build phase {phase}</p>
+    <h1 class="display h-section">{title}</h1>
+    <p class="lede">{summary}</p>
+    <a class="link" href="/">Back to the homepage <span class="link__mark" aria-hidden="true"></span></a>
+  </section>
+</BaseLayout>
+
+<style>
+  .pending {
+    padding-top: calc(var(--nav-height) + var(--section-space));
+    display: grid;
+    gap: 1.5rem;
+    min-height: 70vh;
+    align-content: center;
+  }
+
+  .pending__status {
+    justify-self: start;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    font-size: var(--step--1);
+    color: var(--text-accent-strong);
+  }
+</style>

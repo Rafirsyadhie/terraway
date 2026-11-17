@@ -1,0 +1,105 @@
+---
+/**
+ * Responsive photograph from the curated library.
+ * Always renders explicit width/height (from the crop ratio or the original) so nothing shifts while loading.
+ */
+import { getPhoto, photoSrcset, photoUrl, type PhotoKey } from '../../lib/photos';
+
+interface Props {
+  name: PhotoKey;
+  /** CSS sizes attribute; describe the rendered width at each breakpoint */
+  sizes: string;
+  /** crop ratio as width / height, e.g. 4 / 5. Omit to keep the original frame. */
+  ratio?: number;
+  alt?: string;
+  /** hero / LCP image: eager, high fetch priority */
+  priority?: boolean;
+  focus?: [number, number];
+  class?: string;
+  zoom?: boolean;
+  parallax?: boolean;
+  /** render a figcaption with caption and credit */
+  caption?: boolean | string;
+  maxWidth?: number;
+  quality?: number;
+}
+
+const {
+  name,
+  sizes,
+  ratio,
+  alt,
+  priority = false,
+  focus,
+  class: className,
+  zoom = false,
+  parallax = false,
+  caption = false,
+  maxWidth,
+  quality,
+} = Astro.props;
+
+const photo = getPhoto(name);
+const r = ratio ?? photo.width / photo.height;
+const baseWidth = 1280;
+const width = baseWidth;
+const height = Math.round(baseWidth / r);
+const src = photoUrl(photo, { width: Math.min(1280, photo.width), ratio, focus, quality });
+const srcset = photoSrcset(photo, { ratio, focus, maxWidth, quality });
+const captionText = typeof caption === 'string' ? caption : photo.caption;
+const Tag = caption ? 'figure' : 'div';
+---
+
+<Tag class:list={['photo-frame', className]}>
+  <div
+    class:list={['photo', { 'photo--zoom': zoom }]}
+    style={`aspect-ratio: ${r.toFixed(4)}`}
+    data-parallax={parallax ? '' : undefined}
+  >
+    <img
+      src={src}
+      srcset={srcset}
+      sizes={sizes}
+      width={width}
+      height={height}
+      alt={alt ?? photo.caption}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding={priority ? 'sync' : 'async'}
+      fetchpriority={priority ? 'high' : 'auto'}
+    />
+  </div>
+  {
+    caption && (
+      <figcaption class="photo-caption">
+        <span class="photo-caption__text">{captionText}</span>
+        <span class="credit">
+          Photo: <a href={photo.credit.url} rel="noopener" target="_blank">{photo.credit.name}<span class="visually-hidden"> on Unsplash (opens in a new tab)</span></a> / Unsplash
+        </span>
+      </figcaption>
+    )
+  }
+</Tag>
+
+<style>
+  .photo-frame {
+    margin: 0;
+  }
+
+  .photo-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-top: 0.75rem;
+    font-size: var(--step--1);
+    line-height: 1.45;
+    color: var(--text-secondary);
+  }
+
+  .photo-caption__text {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.05em;
+    color: var(--text-primary);
+  }
+</style>

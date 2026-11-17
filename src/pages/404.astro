@@ -1,0 +1,47 @@
+---
+import Photo from '../components/common/Photo.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Off the map" description="This page could not be found.">
+  <section class="lost container">
+    <div class="lost__text">
+      <p class="coords">Position unknown</p>
+      <h1 class="display h-section">This trail <em>doesn't</em> go anywhere.</h1>
+      <p class="lede">The page you were looking for has moved, or never existed. These paths are well marked:</p>
+      <div class="lost__actions">
+        <a class="btn" href="/destinations">Discover Destinations</a>
+        <a class="btn btn--ghost" href="/">Back to the homepage</a>
+      </div>
+    </div>
+    <Photo name="rinjani-trail" sizes="(min-width: 64rem) 40vw, 100vw" ratio={4 / 5} focus={[0.1, 0.55]} class="lost__photo" caption />
+  </section>
+</BaseLayout>
+
+<style>
+  .lost {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+    padding-top: calc(var(--nav-height) + var(--section-space-tight));
+    padding-bottom: var(--section-space-tight);
+  }
+
+  .lost__text {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .lost__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 64rem) {
+    .lost {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 5rem;
+    }
+  }
+</style>

@@ -1,0 +1,217 @@
+---
+import { getPhoto } from '../../lib/photos';
+import Coordinates from '../common/Coordinates.astro';
+import Photo from '../common/Photo.astro';
+
+const hero = getPhoto('sumba-wairinding');
+---
+
+<section class="hero on-photo" aria-labelledby="hero-title">
+  <div class="hero__media">
+    <Photo
+      name="sumba-wairinding"
+      sizes="100vw"
+      priority
+      quality={68}
+      maxWidth={2560}
+      alt="Golden morning light over the grassland ridges of Bukit Wairinding in East Sumba, with grazing animals on the slope"
+      class="hero__photo"
+    />
+  </div>
+  <div class="hero__scrim" aria-hidden="true"></div>
+
+  <div class="hero__content container">
+    <Coordinates place="Bukit Wairinding, East Sumba" coords={[-9.776, 120.267]} class="hero__place" />
+    <h1 id="hero-title" class="display h-hero hero__title">
+      Indonesia, <em>beyond</em><br /> the familiar.
+    </h1>
+    <p class="hero__text">
+      Small-group journeys to the savannas, crater rims, reef lagoons and highland villages that most itineraries
+      leave out, planned slowly and walked with the people who live there.
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--accent" href="/journeys">Explore Journeys</a>
+      <a class="btn btn--ghost" href="/destinations">Discover Destinations</a>
+    </div>
+  </div>
+
+  <a class="hero__scroll" href="#after-hero">
+    <span class="hero__scroll-line" aria-hidden="true"></span>
+    <span>Scroll</span>
+    <span class="visually-hidden"> to the introduction</span>
+  </a>
+
+  <p class="hero__credit">
+    Photo: <a href={hero.credit.url} target="_blank" rel="noopener">{hero.credit.name}<span class="visually-hidden"> on Unsplash (opens in a new tab)</span></a> / Unsplash
+  </p>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: max(40rem, 100svh);
+    display: grid;
+    align-items: end;
+    color: var(--ivory);
+    background: var(--forest-deep);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .hero__media :global(.photo-frame),
+  .hero__media :global(.photo) {
+    height: 100%;
+    aspect-ratio: auto !important;
+    background: var(--forest-deep);
+  }
+
+  .hero__media :global(img) {
+    object-position: 50% 60%;
+    animation: hero-reveal 1800ms var(--ease-out) both;
+  }
+
+  @keyframes hero-reveal {
+    from {
+      opacity: 0;
+      transform: scale(1.07);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* Scrim keeps ivory text above 4.5:1 across the bright sky of the photograph. */
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to bottom, rgb(18 26 21 / 0.5) 0%, rgb(18 26 21 / 0) 26%),
+      linear-gradient(to top, rgb(18 26 21 / 0.86) 0%, rgb(18 26 21 / 0.55) 38%, rgb(18 26 21 / 0.08) 72%),
+      linear-gradient(to right, rgb(18 26 21 / 0.5) 0%, rgb(18 26 21 / 0) 62%);
+  }
+
+  .hero__content {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: calc(var(--nav-height) + 3rem);
+    padding-bottom: clamp(5.5rem, 10vh, 7.5rem);
+  }
+
+  .hero__content > * {
+    animation: hero-rise 900ms var(--ease-out) both;
+  }
+
+  .hero__place {
+    animation-delay: 300ms;
+    color: var(--linen);
+  }
+
+  .hero__title {
+    max-width: 11em;
+    animation-delay: 420ms;
+  }
+
+  .hero__text {
+    max-width: 34em;
+    font-size: var(--step-1);
+    line-height: 1.55;
+    color: var(--linen);
+    animation-delay: 560ms;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    animation-delay: 680ms;
+  }
+
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .hero__scroll {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 3.25rem;
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--linen);
+    text-decoration: none;
+    writing-mode: vertical-rl;
+  }
+
+  .hero__scroll-line {
+    position: relative;
+    width: 1px;
+    height: 3.5rem;
+    background: rgb(247 244 236 / 0.35);
+    overflow: hidden;
+  }
+
+  .hero__scroll-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--ivory);
+    transform: translateY(-100%);
+    /* Three passes then still, so nothing moves for more than a few seconds. */
+    animation: scroll-cue 1600ms var(--ease-in-out) 1400ms 3 both;
+  }
+
+  @keyframes scroll-cue {
+    0% {
+      transform: translateY(-100%);
+    }
+    55% {
+      transform: translateY(0);
+    }
+    100% {
+      transform: translateY(100%);
+    }
+  }
+
+  .hero__credit {
+    position: absolute;
+    left: var(--gutter);
+    bottom: 1rem;
+    font-size: 0.75rem;
+    color: var(--text-inverse-muted);
+  }
+
+  .hero__credit a {
+    color: var(--linen);
+  }
+
+  @media (min-width: 64rem) {
+    .hero__scroll {
+      display: inline-flex;
+    }
+
+    .hero__credit {
+      left: auto;
+      right: var(--gutter);
+      bottom: 1rem;
+    }
+  }
+</style>

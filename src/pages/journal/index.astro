@@ -25,7 +25,7 @@ const featured = sorted.find((a) => a.featured) ?? sorted[0];
   </header>
 
   <section class="lead-story container" aria-labelledby="lead-title">
-    <a class="lead-story__link" href={`/journal/${featured.slug}`} aria-labelledby="lead-title">
+    <div class="lead-story__link">
       <Photo name={featured.hero} sizes="(min-width: 64rem) 60vw, 100vw" ratio={16 / 10} priority zoom class="lead-story__photo" transitionName={`article-${featured.slug}`} />
       <div class="lead-story__text">
         <p class="lead-story__meta">
@@ -33,12 +33,14 @@ const featured = sorted.find((a) => a.featured) ?? sorted[0];
           <span>{articleCategoryName(featured.category)}</span>
           <span>{readingTime(featured)} min read</span>
         </p>
-        <h2 id="lead-title" class="display lead-story__title">{featured.title}</h2>
+        <h2 id="lead-title" class="display lead-story__title">
+          <a href={`/journal/${featured.slug}`} class="lead-story__anchor">{featured.title}</a>
+        </h2>
         <p class="lead-story__dek">{featured.dek}</p>
         <p class="lead-story__date"><time datetime={featured.date}>{formatDate(featured.date)}</time></p>
         <span class="link lead-story__cta" aria-hidden="true">Read More <span class="link__mark"></span></span>
       </div>
-    </a>
+    </div>
   </section>
 
   <section class="archive section" id="archive" aria-labelledby="archive-title" data-filter-root data-noun="article">
@@ -112,15 +114,35 @@ const featured = sorted.find((a) => a.featured) ?? sorted[0];
   }
 
   /* Lead story */
+  /* The title is the only link; its ::after stretches over the whole block so the photo is clickable too. */
   .lead-story__link {
+    position: relative;
     display: grid;
     gap: 2rem;
     align-items: center;
+  }
+
+  .lead-story__anchor {
     text-decoration: none;
   }
 
-  .lead-story__link:focus-visible {
+  .lead-story__anchor::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .lead-story__anchor:focus-visible {
+    outline: none;
+  }
+
+  .lead-story__link:has(.lead-story__anchor:focus-visible) {
+    outline: 2px solid var(--clay);
     outline-offset: 8px;
+  }
+
+  .lead-story__link:hover :global(img) {
+    transform: scale(1.045);
   }
 
   .lead-story__text {

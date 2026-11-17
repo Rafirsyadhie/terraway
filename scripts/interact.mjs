@@ -345,6 +345,45 @@ if (want('journal')) {
   })
 }
 
+if (want('a11y')) {
+  await check('keyboard: first Tab shows the skip link; Enter moves focus to main', async () => {
+    await go('/journeys')
+    await page.keyboard.press('Tab')
+    await page.waitForTimeout(350) // let the 200ms slide-in finish
+    const box = await page.$eval('.skip-link', (e) => e.getBoundingClientRect().top)
+    assert(box >= 0, 'skip link not visible on focus')
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(300)
+    assert(await page.evaluate(() => document.activeElement?.id === 'main'), 'focus not on main')
+  })
+  await check('keyboard: Tab order reaches the nav links with a visible focus outline', async () => {
+    await go('/')
+    const seen = []
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press('Tab')
+      seen.push(await page.evaluate(() => {
+        const el = document.activeElement
+        const s = getComputedStyle(el)
+        return { text: el.textContent.trim().slice(0, 20), outline: s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) > 0 }
+      }))
+    }
+    assert(seen.some((s) => s.text === 'Destinations'), seen.map((s) => s.text).join(','))
+    assert(seen.every((s) => s.outline), 'an element had no focus outline')
+    return seen.map((s) => s.text).join(' > ')
+  })
+  await check('reduced motion: reveal content is visible without animation', async () => {
+    const ctx2 = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' })
+    const p2 = await ctx2.newPage()
+    await p2.goto(base + '/our-story', { waitUntil: 'domcontentloaded' })
+    await p2.waitForTimeout(300)
+    const hidden = await p2.$$eval('[data-reveal]', (els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length)
+    const vt = await p2.evaluate(() => getComputedStyle(document.querySelector('.hero__media img, .page-hero__media img, body')).animationName)
+    await ctx2.close()
+    assert(hidden === 0, `${hidden} reveal blocks hidden`)
+    return `animation on hero: ${vt}`
+  })
+}
+
 await check('no page errors during the run', async () => {
   assert(errors.length === 0, errors.join(' | '))
 })

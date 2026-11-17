@@ -1,12 +1,28 @@
 ---
+import ClosingCta from '../components/common/ClosingCta.astro';
+import ExperienceIndex from '../components/home/ExperienceIndex.astro';
+import FeaturedDestinations from '../components/home/FeaturedDestinations.astro';
 import HomeHero from '../components/home/HomeHero.astro';
+import HomeIntro from '../components/home/HomeIntro.astro';
+import JournalPreview from '../components/home/JournalPreview.astro';
+import JourneyRoute from '../components/home/JourneyRoute.astro';
+import Philosophy from '../components/home/Philosophy.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="TERRAWAY" navTone="overlay">
   <HomeHero />
-  <section id="after-hero" class="section container">
-    <!-- TODO(phase-2): replaced by the brand introduction and the rest of the homepage. -->
-    <p class="lede">The rest of the homepage arrives in build phase 2.</p>
-  </section>
+  <HomeIntro />
+  <FeaturedDestinations />
+  <ExperienceIndex />
+  <JourneyRoute />
+  <Philosophy />
+  <JournalPreview />
+  <ClosingCta
+    photo="komodo-dusk"
+    title="Where should the <em>map</em> run out?"
+    text="Tell us what draws you: a crater rim, a reef, a village at the end of the road. We will tell you honestly what it takes to get there, and whether it is right for you."
+    primary={{ href: '/contact', label: 'Get in Touch' }}
+    secondary={{ href: '/journeys', label: 'Explore Journeys' }}
+  />
 </BaseLayout>

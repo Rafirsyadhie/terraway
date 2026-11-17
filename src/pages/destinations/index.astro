@@ -1,5 +1,73 @@
 ---
-import PendingPage from '../../components/common/PendingPage.astro';
+import ClosingCta from '../../components/common/ClosingCta.astro';
+import PageHero from '../../components/common/PageHero.astro';
+import DestinationExplorer from '../../components/destinations/DestinationExplorer.astro';
+import FeaturedDestination from '../../components/destinations/FeaturedDestination.astro';
+import RegionIndex from '../../components/destinations/RegionIndex.astro';
+import { getDestination } from '../../data/destinations';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
-<PendingPage title="Destinations" phase={2} summary="Eleven places across seven regions of Indonesia, searchable by region and landscape." />
+<BaseLayout
+  title="Destinations"
+  description="Eleven places across seven regions of Indonesia, from the reefs of Raja Ampat to the forests of Sumatra, with search and filters by region and landscape."
+  ogPhoto="raja-karst-tall"
+>
+  <PageHero
+    variant="split"
+    kicker="Destinations"
+    title="Places worth the <em>long way</em> round"
+    lede="Indonesia is more than seventeen thousand islands. These are the eleven places we know well enough to recommend: reefs and karst lagoons, volcanoes and rainforest, highland villages and spice islands, across all seven of the country’s regions."
+    photo="raja-karst-tall"
+    place="Raja Ampat, Papua"
+    coords={[-0.5625, 130.2736]}
+  />
+
+  <section class="dest-intro section--tight" aria-label="How to use this page">
+    <div class="container dest-intro__inner">
+      <p class="display dest-intro__statement" data-reveal>
+        Some are a day from Bali. Others need a small plane, a long boat and a little patience.
+      </p>
+      <p class="body-copy" data-reveal style="--reveal-delay: 80ms">
+        Each destination page explains what makes the place special, the practical details of getting there and the
+        best time to go, and which of our journeys travel there. Start with the featured destination, search the full
+        list, or browse region by region at the end of the page.
+      </p>
+    </div>
+  </section>
+
+  <FeaturedDestination destination={getDestination('raja-ampat')!} />
+  <DestinationExplorer />
+  <RegionIndex />
+
+  <ClosingCta
+    photo="banda-gunung-api"
+    title="Not sure <em>where</em> to start?"
+    text="Tell us what kind of landscape pulls at you and how much time you have. We will suggest two or three places that fit, and explain the trade-offs between them."
+    primary={{ href: '/contact', label: 'Get in Touch' }}
+    secondary={{ href: '/journeys', label: 'Explore Journeys' }}
+  />
+</BaseLayout>
+
+<style>
+  .dest-intro__inner {
+    display: grid;
+    gap: 1.5rem;
+    border-top: 1px solid var(--border);
+    padding-top: var(--section-space-tight);
+  }
+
+  .dest-intro__statement {
+    font-size: var(--step-3);
+    line-height: 1.25;
+    max-width: 22em;
+  }
+
+  @media (min-width: 64rem) {
+    .dest-intro__inner {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 4rem;
+      align-items: start;
+    }
+  }
+</style>

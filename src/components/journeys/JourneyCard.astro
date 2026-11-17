@@ -1,0 +1,161 @@
+---
+import { getDestination } from '../../data/destinations';
+import { getExperience } from '../../data/experiences';
+import { budgetBands, durationBands, formatPrice, type Journey } from '../../data/journeys';
+import { difficultyName } from '../../data/taxonomy';
+import Photo from '../common/Photo.astro';
+
+interface Props {
+  journey: Journey;
+  sizes: string;
+  headingLevel?: 'h2' | 'h3';
+  shape?: 'tall' | 'standard' | 'wide';
+  class?: string;
+  /** adds data attributes used by the journeys filter */
+  filterable?: boolean;
+}
+
+const { journey: j, sizes, headingLevel = 'h3', shape = 'standard', class: className, filterable = false } = Astro.props;
+const Heading = headingLevel;
+const places = j.destinations.map((s) => getDestination(s)!.name);
+const ratios = { tall: 4 / 5, standard: 4 / 3, wide: 3 / 2 };
+const searchText = [j.title, j.summary, j.mainExperience, ...places, getExperience(j.experience).name].join(' ').toLowerCase();
+---
+
+<article
+  class:list={['journey-card', `journey-card--${shape}`, className]}
+  data-filter-item={filterable ? '' : undefined}
+  data-f-destination={filterable ? j.destinations.join(' ') : undefined}
+  data-f-duration={filterable ? durationBands.find((b) => b.test(j.days))?.slug : undefined}
+  data-f-budget={filterable ? budgetBands.find((b) => b.test(j.priceFrom))?.slug : undefined}
+  data-f-difficulty={filterable ? j.difficulty : undefined}
+  data-f-experience={filterable ? j.experience : undefined}
+  data-search={filterable ? searchText : undefined}
+>
+  <div class="journey-card__media">
+    <Photo name={j.card} sizes={sizes} ratio={ratios[shape]} zoom />
+    <p class="journey-card__days"><span>{j.days}</span> days</p>
+  </div>
+  <div class="journey-card__body">
+    <p class="journey-card__place">{places.join(' & ')}</p>
+    <Heading class="journey-card__title">
+      <a href={`/journeys/${j.slug}`} class="journey-card__link">{j.title}</a>
+    </Heading>
+    <p class="journey-card__main">{j.mainExperience}</p>
+    <dl class="journey-card__facts">
+      <div>
+        <dt>Difficulty</dt>
+        <dd>{difficultyName(j.difficulty)}</dd>
+      </div>
+      <div>
+        <dt>From</dt>
+        <dd>{formatPrice(j.priceFrom)}<span class="journey-card__note"> illustrative</span></dd>
+      </div>
+    </dl>
+  </div>
+</article>
+
+<style>
+  .journey-card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 1.1rem;
+  }
+
+  .journey-card__media {
+    position: relative;
+  }
+
+  .journey-card__days {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    padding: 0.55rem 0.9rem;
+    background: var(--ivory);
+    color: var(--forest);
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .journey-card__days span {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .journey-card__body {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .journey-card__place {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-accent-strong);
+  }
+
+  .journey-card__title {
+    font-size: var(--step-3);
+    line-height: 1.12;
+  }
+
+  .journey-card__link {
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--dur-hover) var(--ease-out);
+  }
+
+  .journey-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .journey-card:hover .journey-card__link {
+    background-size: 100% 1px;
+  }
+
+  .journey-card__link:focus-visible {
+    outline: none;
+  }
+
+  .journey-card:has(.journey-card__link:focus-visible) {
+    outline: 2px solid var(--clay);
+    outline-offset: 6px;
+  }
+
+  .journey-card__main {
+    color: var(--text-secondary);
+  }
+
+  .journey-card__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin-top: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+    font-size: var(--step--1);
+  }
+
+  .journey-card__facts dt {
+    color: var(--text-secondary);
+  }
+
+  .journey-card__facts dd {
+    font-weight: 600;
+  }
+
+  .journey-card__note {
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+</style>

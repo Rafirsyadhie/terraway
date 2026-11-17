@@ -1,0 +1,217 @@
+---
+/**
+ * Featured journeys strung along the route line, the site's identity motif:
+ * a dashed clay line with a stop for each journey, the same mark the itinerary and maps use.
+ */
+import { getDestination } from '../../data/destinations';
+import { formatPrice, journeys } from '../../data/journeys';
+import { difficultyName } from '../../data/taxonomy';
+import { formatCoords } from '../../lib/geo';
+import Chapter from '../common/Chapter.astro';
+import Photo from '../common/Photo.astro';
+
+const featured = journeys.filter((j) => j.featured);
+---
+
+<section class="route section on-dark" aria-labelledby="route-title">
+  <div class="container route__layout">
+    <header class="route__intro" data-reveal>
+      <Chapter no={4} label="Curated journeys" />
+      <h2 id="route-title" class="display h-section">Routes we know <em>by heart</em></h2>
+      <p class="route__text">
+        Each journey is walked, sailed or driven by our team and local partners before anyone else travels it. Prices
+        are illustrative examples for this demonstration site.
+      </p>
+      <a class="btn btn--accent" href="/journeys">Explore Journeys</a>
+    </header>
+
+    <ol class="route__line" role="list">
+      {
+        featured.map((j, i) => {
+          const dest = getDestination(j.destinations[0])!;
+          return (
+            <li class="route__stop" data-reveal style={`--reveal-delay: ${i * 60}ms`}>
+              <span class="route__marker" aria-hidden="true" />
+              <article class="route__card">
+                <Photo name={j.card} sizes="(min-width: 64rem) 22vw, (min-width: 48rem) 36vw, 84vw" ratio={4 / 5} zoom class="route__photo" />
+                <div class="route__body">
+                  <p class="route__coords" aria-hidden="true">{formatCoords(dest.coords)}</p>
+                  <h3 class="route__title display">
+                    <a href={`/journeys/${j.slug}`}>{j.title}</a>
+                  </h3>
+                  <p class="route__summary">{j.summary}</p>
+                  <dl class="route__facts">
+                    <div><dt>Duration</dt><dd>{j.days} days</dd></div>
+                    <div><dt>Difficulty</dt><dd>{difficultyName(j.difficulty)}</dd></div>
+                    <div><dt>From</dt><dd>{formatPrice(j.priceFrom)}<span class="visually-hidden">, illustrative price</span></dd></div>
+                  </dl>
+                </div>
+              </article>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .route__layout {
+    display: grid;
+    gap: 3.5rem;
+  }
+
+  .route__intro {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+    justify-items: start;
+  }
+
+  .route__text {
+    color: var(--text-inverse-muted);
+    max-width: 30em;
+  }
+
+  .route__line {
+    position: relative;
+    display: grid;
+    gap: 3.5rem;
+    padding-left: 2.25rem;
+  }
+
+  /* The route: a dashed clay line running through every stop. */
+  .route__line::before {
+    content: '';
+    position: absolute;
+    left: 0.45rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    border-left: 1.5px dashed var(--text-accent-on-dark);
+    opacity: 0.8;
+  }
+
+  .route__stop {
+    position: relative;
+  }
+
+  .route__marker {
+    position: absolute;
+    left: -2.25rem;
+    top: 0.2rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: var(--forest);
+    border: 1.5px solid var(--text-accent-on-dark);
+    box-shadow: 0 0 0 5px var(--forest);
+  }
+
+  .route__card {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .route__body {
+    display: grid;
+    gap: 0.6rem;
+    align-content: start;
+  }
+
+  .route__coords {
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--text-accent-on-dark);
+  }
+
+  .route__title {
+    font-size: var(--step-3);
+    line-height: 1.12;
+  }
+
+  .route__title a {
+    text-decoration: none;
+  }
+
+  .route__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .route__card:hover .route__title a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .route__title a:focus-visible {
+    outline: none;
+  }
+
+  .route__card:has(a:focus-visible) {
+    outline: 2px solid var(--text-accent-on-dark);
+    outline-offset: 6px;
+  }
+
+  .route__summary {
+    color: var(--text-inverse-muted);
+  }
+
+  .route__facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin-top: 0.5rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-dark);
+    font-size: var(--step--1);
+  }
+
+  .route__facts dt {
+    color: var(--text-inverse-muted);
+  }
+
+  .route__facts dd {
+    font-weight: 600;
+  }
+
+  @media (min-width: 48rem) {
+    .route__card {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 2rem;
+      align-items: center;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .route__layout {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: clamp(3rem, 7vw, 7rem);
+    }
+
+    .route__intro {
+      position: sticky;
+      top: calc(var(--nav-height) + 2.5rem);
+    }
+
+    .route__line {
+      gap: 4.5rem;
+      padding-left: 3rem;
+    }
+
+    .route__marker {
+      left: -3rem;
+    }
+
+    /* Stops alternate photo side so the route zigzags. */
+    .route__stop:nth-child(even) .route__card {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    }
+
+    .route__stop:nth-child(even) :global(.route__photo) {
+      order: 2;
+    }
+  }
+</style>

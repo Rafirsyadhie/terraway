@@ -1,0 +1,97 @@
+---
+/** A single-choice facet rendered as native radio buttons styled as chips (keyboard: arrow keys move, Tab leaves). */
+interface Props {
+  name: string;
+  legend: string;
+  options: readonly { slug: string; name: string }[];
+  allLabel?: string;
+}
+
+const { name, legend, options, allLabel = 'All' } = Astro.props;
+---
+
+<fieldset class="chips">
+  <legend class="chips__legend">{legend}</legend>
+  <div class="chips__row">
+    <label class="chip">
+      <input type="radio" name={name} value="all" checked />
+      <span>{allLabel}</span>
+    </label>
+    {
+      options.map((o) => (
+        <label class="chip">
+          <input type="radio" name={name} value={o.slug} />
+          <span>{o.name}</span>
+        </label>
+      ))
+    }
+  </div>
+</fieldset>
+
+<style>
+  .chips {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .chips__legend {
+    padding: 0;
+    margin-bottom: 0.6rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .chips__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .chip {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .chip input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    background: transparent;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color var(--dur-hover) var(--ease-out),
+      border-color var(--dur-hover) var(--ease-out),
+      color var(--dur-hover) var(--ease-out);
+  }
+
+  .chip:hover span {
+    border-color: var(--forest);
+  }
+
+  .chip input:checked + span {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: var(--ivory);
+  }
+
+  .chip input:focus-visible + span {
+    outline: 2px solid var(--clay);
+    outline-offset: 2px;
+  }
+</style>

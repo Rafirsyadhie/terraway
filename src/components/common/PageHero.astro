@@ -1,0 +1,194 @@
+---
+/**
+ * Hero for inner pages.
+ *  - "photo": full-bleed photograph with the title over a scrim (pairs with navTone="overlay")
+ *  - "split": title on ivory beside a tall photograph, for a calmer editorial opening
+ */
+import type { LatLng } from '../../lib/geo';
+import { getPhoto, type PhotoKey } from '../../lib/photos';
+import Coordinates from './Coordinates.astro';
+import Photo from './Photo.astro';
+
+interface Props {
+  variant?: 'photo' | 'split';
+  /** small line above the title */
+  kicker: string;
+  /** may contain <em> for the italic accent word */
+  title: string;
+  lede: string;
+  photo: PhotoKey;
+  alt?: string;
+  place?: string;
+  coords?: LatLng;
+  focus?: [number, number];
+}
+
+const { variant = 'photo', kicker, title, lede, photo, alt, place, coords, focus } = Astro.props;
+const p = getPhoto(photo);
+---
+
+{
+  variant === 'photo' ? (
+    <section class="page-hero page-hero--photo on-photo" aria-labelledby="page-title">
+      <div class="page-hero__media">
+        <Photo name={photo} sizes="100vw" priority alt={alt} focus={focus} maxWidth={2560} />
+      </div>
+      <div class="page-hero__content container">
+        <p class="page-hero__kicker">{kicker}</p>
+        <h1 id="page-title" class="display h-hero page-hero__title" set:html={title} />
+        <p class="page-hero__lede">{lede}</p>
+        {coords && <Coordinates coords={coords} place={place} class="page-hero__coords" />}
+      </div>
+      <p class="page-hero__credit">
+        Photo: <a href={p.credit.url} target="_blank" rel="noopener">{p.credit.name}<span class="visually-hidden"> on Unsplash (opens in a new tab)</span></a> / Unsplash
+      </p>
+    </section>
+  ) : (
+    <section class="page-hero page-hero--split container" aria-labelledby="page-title">
+      <div class="page-hero__text">
+        <p class="page-hero__kicker">{kicker}</p>
+        <h1 id="page-title" class="display h-hero page-hero__title" set:html={title} />
+        <p class="page-hero__lede">{lede}</p>
+        {coords && <Coordinates coords={coords} place={place} class="page-hero__coords" />}
+      </div>
+      <Photo
+        name={photo}
+        sizes="(min-width: 64rem) 42vw, 100vw"
+        ratio={4 / 5}
+        priority
+        alt={alt}
+        focus={focus}
+        caption
+        class="page-hero__figure"
+      />
+    </section>
+  )
+}
+
+<style>
+  .page-hero__kicker {
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .page-hero__title {
+    max-width: 12em;
+  }
+
+  .page-hero__lede {
+    max-width: 34em;
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+
+  /* ---------- Photo variant ---------- */
+
+  .page-hero--photo {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(34rem, 82svh, 52rem);
+    display: grid;
+    align-items: end;
+    color: var(--ivory);
+    background: var(--forest-deep);
+    overflow: hidden;
+  }
+
+  .page-hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .page-hero__media :global(.photo-frame),
+  .page-hero__media :global(.photo) {
+    height: 100%;
+    aspect-ratio: auto !important;
+    background: var(--forest-deep);
+  }
+
+  .page-hero__media :global(img) {
+    animation: page-hero-reveal 1500ms var(--ease-out) both;
+  }
+
+  @keyframes page-hero-reveal {
+    from {
+      opacity: 0;
+      transform: scale(1.05);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .page-hero--photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to bottom, rgb(18 26 21 / 0.5) 0%, rgb(18 26 21 / 0) 28%),
+      linear-gradient(to top, rgb(18 26 21 / 0.85) 0%, rgb(18 26 21 / 0.45) 45%, rgb(18 26 21 / 0.05) 75%);
+  }
+
+  .page-hero--photo .page-hero__content {
+    display: grid;
+    gap: 1.1rem;
+    padding-top: calc(var(--nav-height) + 3rem);
+    padding-bottom: clamp(3.5rem, 8vh, 5.5rem);
+  }
+
+  .page-hero--photo .page-hero__kicker,
+  .page-hero--photo .page-hero__lede,
+  .page-hero--photo .page-hero__coords {
+    color: var(--linen);
+  }
+
+  .page-hero__credit {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 1rem;
+    font-size: 0.75rem;
+    color: var(--text-inverse-muted);
+  }
+
+  .page-hero__credit a {
+    color: var(--linen);
+  }
+
+  /* ---------- Split variant ---------- */
+
+  .page-hero--split {
+    display: grid;
+    gap: 2.5rem;
+    padding-top: calc(var(--nav-height) + var(--section-space-tight));
+    padding-bottom: var(--section-space-tight);
+  }
+
+  .page-hero--split .page-hero__text {
+    display: grid;
+    gap: 1.25rem;
+    align-content: end;
+  }
+
+  .page-hero--split .page-hero__kicker {
+    color: var(--text-accent-strong);
+  }
+
+  .page-hero--split .page-hero__lede {
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 64rem) {
+    .page-hero--split {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 4rem;
+      align-items: end;
+    }
+
+    .page-hero--split .page-hero__text {
+      padding-bottom: 3rem;
+    }
+  }
+</style>

@@ -1,0 +1,191 @@
+---
+/**
+ * Index of the five experiences. On wide screens a sticky photograph beside the list changes as rows are
+ * hovered or focused; on small screens each row carries its own thumbnail instead.
+ */
+import { experiences } from '../../data/experiences';
+import Photo from '../common/Photo.astro';
+import SectionHead from '../common/SectionHead.astro';
+---
+
+<section class="xp section" aria-labelledby="xp-title">
+  <div class="container">
+    <SectionHead no={3} label="Experiences" title="Five ways <em>into</em> Indonesia" id="xp-title" link={{ href: '/experiences', label: 'See every experience' }} />
+
+    <div class="xp__layout">
+      <ol class="xp__list" role="list" data-xp-list>
+        {
+          experiences.map((xp, i) => (
+            <li class="xp__item" data-xp-index={i}>
+              <a class="xp__row" href={`/experiences#${xp.slug}`}>
+                <span class="xp__no" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span class="xp__thumb" aria-hidden="true">
+                  <Photo name={xp.hero} sizes="96px" ratio={1} alt="" maxWidth={360} />
+                </span>
+                <span class="xp__text">
+                  <span class="xp__name display">{xp.name}</span>
+                  <span class="xp__line">{xp.line}</span>
+                </span>
+                <span class="link__mark xp__mark" aria-hidden="true" />
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="xp__preview" aria-hidden="true">
+        {
+          experiences.map((xp, i) => (
+            <div class:list={['xp__frame', { 'is-active': i === 0 }]} data-xp-frame={i}>
+              <Photo name={xp.hero} sizes="(min-width: 64rem) 34vw, 1px" ratio={4 / 5} alt="" />
+              <p class="xp__frame-cap">{xp.pace}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const list = document.querySelector<HTMLElement>('[data-xp-list]');
+  const frames = document.querySelectorAll<HTMLElement>('[data-xp-frame]');
+  if (list && frames.length) {
+    const show = (index: string | undefined) => {
+      if (index === undefined) return;
+      frames.forEach((f) => f.classList.toggle('is-active', f.dataset.xpFrame === index));
+    };
+    list.querySelectorAll<HTMLElement>('[data-xp-index]').forEach((item) => {
+      const activate = () => show(item.dataset.xpIndex);
+      item.addEventListener('pointerenter', activate);
+      item.addEventListener('focusin', activate);
+    });
+  }
+</script>
+
+<style>
+  .xp__layout {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .xp__list {
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .xp__row {
+    display: grid;
+    grid-template-columns: auto 4.5rem 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--border-strong);
+    text-decoration: none;
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+
+  .xp__no {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-1);
+    color: var(--text-accent-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xp__thumb {
+    display: block;
+  }
+
+  .xp__text {
+    display: grid;
+    gap: 0.3rem;
+  }
+
+  .xp__name {
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+
+  .xp__line {
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  .xp__mark {
+    color: var(--text-accent-strong);
+    opacity: 0;
+    transform: translateX(-8px);
+    transition:
+      opacity var(--dur-hover) var(--ease-out),
+      transform var(--dur-hover) var(--ease-out),
+      width var(--dur-hover) var(--ease-out);
+  }
+
+  .xp__row:hover .xp__mark,
+  .xp__row:focus-visible .xp__mark {
+    opacity: 1;
+    transform: none;
+  }
+
+  .xp__row:hover .xp__name {
+    color: var(--text-accent-strong);
+  }
+
+  .xp__preview {
+    display: none;
+  }
+
+  @media (min-width: 64rem) {
+    .xp__layout {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      gap: clamp(3rem, 6vw, 6rem);
+      align-items: start;
+    }
+
+    .xp__row {
+      grid-template-columns: 3.5rem 1fr auto;
+      padding-block: 1.75rem;
+    }
+
+    .xp__thumb {
+      display: none;
+    }
+
+    .xp__name {
+      font-size: var(--step-4);
+    }
+
+    .xp__line {
+      font-size: var(--step-0);
+    }
+
+    .xp__preview {
+      display: grid;
+      position: sticky;
+      top: calc(var(--nav-height) + 2rem);
+    }
+
+    .xp__frame {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transform: scale(0.985);
+      transition:
+        opacity 420ms var(--ease-out),
+        transform 600ms var(--ease-out);
+    }
+
+    .xp__frame.is-active {
+      opacity: 1;
+      transform: none;
+    }
+
+    .xp__frame-cap {
+      padding-top: 0.75rem;
+      font-family: var(--font-display);
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+  }
+</style>

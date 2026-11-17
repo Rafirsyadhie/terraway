@@ -1,0 +1,13 @@
+---
+// TODO(phase-3): replaced by the full journey detail page.
+import PendingPage from '../../components/common/PendingPage.astro';
+import { journeys, getJourney } from '../../data/journeys';
+
+export function getStaticPaths() {
+  return journeys.map((j) => ({ params: { slug: j.slug } }));
+}
+
+const d = getJourney(Astro.params.slug!)!;
+---
+
+<PendingPage title={d.title} phase={3} summary={d.summary} />

@@ -39,6 +39,11 @@ main {
   flex: 1 0 auto;
 }
 
+/* Component display rules must never defeat the hidden attribute (filters and empty states rely on it). */
+[hidden] {
+  display: none !important;
+}
+
 img,
 svg,
 video {

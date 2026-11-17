@@ -1,5 +1,415 @@
 ---
-import PendingPage from '../components/common/PendingPage.astro';
+import Chapter from '../components/common/Chapter.astro';
+import ClosingCta from '../components/common/ClosingCta.astro';
+import PageHero from '../components/common/PageHero.astro';
+import Photo from '../components/common/Photo.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const values = [
+  {
+    title: 'Go further, then slow down',
+    text: 'We will take you a long way from the usual routes, and then give you the time to actually be there. Distance without time is just transport.',
+  },
+  {
+    title: 'The people of a place come first',
+    text: 'A journey is only as good as the guide who leads it and the family who hosts it. We build routes around them, not the other way round.',
+  },
+  {
+    title: 'Comfort where it counts',
+    text: 'Refinement, for us, means a good bed after a hard day, food cooked with care and logistics you never have to think about. Not marble.',
+  },
+  {
+    title: 'Honest about the hard parts',
+    text: 'If a trail is steep, a boat ride rough or a ceremony confronting, we say so before you go. Nobody should discover the difficulty on the day.',
+  },
+];
+
+const commitments = [
+  { title: 'Small groups', text: 'A maximum of ten guests on any journey, and fewer for village stays. Small groups fit into homestays, on to one boat and into a community without overwhelming it.' },
+  { title: 'Local guides and crews', text: 'Guides, cooks, boat crews and porters are hired from the regions we travel, and homestays are used wherever they exist.' },
+  { title: 'Porter welfare', text: 'On mountains, porter loads stay within limits agreed with the teams, crews have proper sleeping kit, and every day of a trek is paid, rest days included.' },
+  { title: 'Wildlife at a distance', text: 'We follow park rules on distance, never feed or touch wild animals, and include no attractions that keep animals captive for visitors.' },
+  { title: 'Culture by invitation', text: 'Villages and ceremonies are visited only with community guides and on the community’s terms, including what may be photographed.' },
+  { title: 'Less plastic, nothing left behind', text: 'Water is refilled from large containers on boats and treks, and all rubbish is carried out of parks and off small islands.' },
+];
+
+const roles = [
+  { title: 'Route designers', text: 'Walk, sail and drive every route before it becomes a journey, and rewrite it when something changes on the ground.' },
+  { title: 'Local field partners', text: 'Guiding families, boat owners and homestay hosts in each region, who decide what a visit can and cannot include.' },
+  { title: 'Guides and naturalists', text: 'Licensed park guides, village guides and divemasters who know their place better than any guidebook.' },
+  { title: 'Journey coordinators', text: 'The people who answer your questions before you go and keep the boats, flights and transfers in step while you travel.' },
+];
 ---
 
-<PendingPage title="Our Story" phase={2} summary="Why TERRAWAY exists, how journeys are shaped, and what responsible exploration means to us." />
+<BaseLayout
+  title="Our Story"
+  description="Why TERRAWAY exists, how our journeys are shaped, our values, and what responsible exploration means in practice."
+  ogPhoto="rinjani-sembalun"
+>
+  <PageHero
+    variant="split"
+    kicker="Our Story"
+    title="For the road <em>after</em> the road ends"
+    lede="TERRAWAY began with a simple frustration: the most remarkable places in Indonesia were either hard to reach or reached badly, in a rush, in a crowd, with no time to meet anyone. We set out to plan journeys that do the opposite."
+    photo="rinjani-sembalun"
+    focus={[0.5, 0.6]}
+  />
+
+  <section class="philosophy section surface-alt" aria-labelledby="philosophy-title">
+    <div class="container philosophy__layout">
+      <div class="philosophy__head">
+        <Chapter no={1} label="Our philosophy" />
+        <h2 id="philosophy-title" class="display h-section">Travel is more than <em>arriving</em>.</h2>
+      </div>
+      <div class="philosophy__body" data-reveal>
+        <p class="philosophy__lead display">
+          It is the long walk in, the meal you did not plan, the guide who changes the route because the light is better
+          on the other ridge.
+        </p>
+        <div class="body-copy">
+          <p>
+            We believe a journey should leave you understanding a place a little, not just having seen it. That means
+            experiencing nature on its terms, meeting people on theirs, and travelling slowly enough for both to happen.
+          </p>
+          <p>
+            Indonesia rewards this more than almost anywhere. It holds volcanoes and coral reefs, rainforest and savanna,
+            and hundreds of distinct cultures, many of them still living by traditions their grandparents would recognise.
+            Most visitors see a fraction of it. We want to show you a little more, and show it well.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mission section" aria-labelledby="mission-title">
+    <div class="container">
+      <h2 id="mission-title" class="visually-hidden">Mission and vision</h2>
+      <div class="mission__grid">
+        <article class="mission__block" data-reveal>
+          <Chapter no={2} label="Mission" />
+          <p class="mission__text display">
+            To open up Indonesia’s less familiar places through small, carefully made journeys that are good for the
+            traveller and good for the people who host them.
+          </p>
+        </article>
+        <article class="mission__block mission__block--offset" data-reveal style="--reveal-delay: 100ms">
+          <Chapter no={3} label="Vision" />
+          <p class="mission__text display">
+            A way of exploring where the places that welcome travellers are stronger for it: their reefs protected, their
+            forests standing, their traditions valued by the people who keep them.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="values section surface-alt" aria-labelledby="values-title">
+    <div class="container values__layout">
+      <div class="values__head">
+        <Chapter no={4} label="What we hold to" />
+        <h2 id="values-title" class="display h-section">Four <em>values</em></h2>
+        <Photo name="flores-waerebo-roof" sizes="(min-width: 64rem) 26vw, 70vw" ratio={3 / 4} caption class="values__photo" />
+      </div>
+      <ol class="values__list" role="list">
+        {
+          values.map((v, i) => (
+            <li class="values__item" data-reveal style={`--reveal-delay: ${i * 60}ms`}>
+              <span class="values__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="values__title display">{v.title}</h3>
+              <p>{v.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="responsible section on-dark" id="responsible" aria-labelledby="responsible-title">
+    <div class="container">
+      <div class="responsible__head">
+        <Chapter no={5} label="Responsible exploration" />
+        <h2 id="responsible-title" class="display h-section">What we <em>actually</em> do</h2>
+        <p class="responsible__intro">
+          Responsible travel is easy to claim and harder to practise. These are the commitments built into every
+          journey, written plainly so you can hold us to them.
+        </p>
+      </div>
+      <ul class="responsible__grid" role="list">
+        {
+          commitments.map((c, i) => (
+            <li class="responsible__item" data-reveal style={`--reveal-delay: ${(i % 3) * 60}ms`}>
+              <h3 class="responsible__title">{c.title}</h3>
+              <p>{c.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="responsible__honest">
+        What we do not claim: TERRAWAY holds no sustainability certification and displays no badges it has not earned.
+        Flying to and around Indonesia has a real carbon cost, and we would rather say so than pretend an offset makes
+        it disappear.
+      </p>
+    </div>
+  </section>
+
+  <section class="team section" aria-labelledby="team-title">
+    <div class="container team__layout">
+      <div class="team__head">
+        <Chapter no={6} label="Who shapes a journey" />
+        <h2 id="team-title" class="display h-section">The people <em>behind</em> the route</h2>
+        <p class="body-copy">
+          A TERRAWAY journey is the work of many hands across the archipelago. We describe their roles here rather than
+          showing portraits: this is a demonstration site, and we would rather show no faces than invented ones.
+        </p>
+      </div>
+      <ol class="team__list" role="list">
+        {
+          roles.map((r, i) => (
+            <li class="team__item" data-reveal style={`--reveal-delay: ${i * 60}ms`}>
+              <span class="team__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="team__title display">{r.title}</h3>
+              <p>{r.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <ClosingCta
+    photo="raja-phinisi"
+    title="Come and see it <em>for yourself</em>"
+    text="If this is how you like to travel, we would be glad to hear from you, whether you have a journey in mind or only a place you cannot stop thinking about."
+    primary={{ href: '/contact', label: 'Get in Touch' }}
+    secondary={{ href: '/journeys', label: 'Explore Journeys' }}
+  />
+</BaseLayout>
+
+<style>
+  /* Philosophy */
+  .philosophy__layout {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .philosophy__head {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  .philosophy__body {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .philosophy__lead {
+    font-size: var(--step-3);
+    line-height: 1.28;
+    max-width: 22em;
+  }
+
+  /* Mission and vision */
+  .mission__grid {
+    display: grid;
+    gap: 3.5rem;
+  }
+
+  .mission__block {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .mission__text {
+    font-size: var(--step-3);
+    line-height: 1.28;
+    max-width: 20em;
+  }
+
+  /* Values */
+  .values__layout {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .values__head {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  .values__photo {
+    max-width: 20rem;
+    margin-top: 1.5rem;
+  }
+
+  .values__list {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .values__item {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .values__no {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-2);
+    color: var(--text-accent-strong);
+  }
+
+  .values__title {
+    font-size: var(--step-3);
+    line-height: 1.15;
+  }
+
+  .values__item p {
+    color: var(--text-secondary);
+    max-width: 30em;
+  }
+
+  /* Responsible */
+  .responsible__head {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 44rem;
+    margin-bottom: 3rem;
+  }
+
+  .responsible__intro {
+    color: var(--text-inverse-muted);
+    font-size: var(--step-1);
+    line-height: 1.55;
+  }
+
+  .responsible__grid {
+    display: grid;
+    gap: 2rem var(--column-gap);
+  }
+
+  .responsible__item {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-dark);
+  }
+
+  .responsible__title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 500;
+  }
+
+  .responsible__item p {
+    color: var(--text-inverse-muted);
+  }
+
+  .responsible__honest {
+    margin-top: 3rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border-dark);
+    max-width: 52rem;
+    color: var(--linen);
+  }
+
+  /* Team */
+  .team__layout {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .team__head {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  .team__list {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .team__item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.4rem 1rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .team__no {
+    grid-row: span 2;
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--text-accent-strong);
+  }
+
+  .team__title {
+    font-size: var(--step-2);
+  }
+
+  .team__item p {
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 48rem) {
+    .responsible__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .values__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--column-gap);
+    }
+
+    .values__item:nth-child(even) {
+      margin-top: 4rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .philosophy__layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    .mission__grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--column-gap);
+    }
+
+    .mission__block {
+      grid-column: 1 / span 6;
+    }
+
+    .mission__block--offset {
+      grid-column: 7 / span 6;
+      margin-top: 6rem;
+    }
+
+    .values__layout {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    .values__head {
+      position: sticky;
+      top: calc(var(--nav-height) + 2rem);
+    }
+
+    .responsible__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .team__layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+  }
+</style>

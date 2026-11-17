@@ -1,0 +1,47 @@
+---
+import Chapter from './Chapter.astro';
+
+interface Props {
+  no: number;
+  label: string;
+  title: string;
+  /** id for aria-labelledby on the parent section */
+  id: string;
+  link?: { href: string; label: string };
+  class?: string;
+}
+
+const { no, label, title, id, link, class: className } = Astro.props;
+---
+
+<header class:list={['section-head', className]} data-reveal>
+  <div class="section-head__text">
+    <Chapter no={no} label={label} />
+    <h2 id={id} class="display h-section" set:html={title} />
+  </div>
+  {
+    link && (
+      <a class="link section-head__link" href={link.href}>
+        {link.label}
+        <span class="link__mark" aria-hidden="true" />
+      </a>
+    )
+  }
+</header>
+
+<style>
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem 3rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .section-head__text {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 46rem;
+  }
+</style>

@@ -69,11 +69,12 @@ for (const vp of vps) {
     const { ctx, page, issues, status } = await open(vp, route)
     // Scroll through once so lazy images load and reveal observers fire, then return to the top.
     await page.evaluate(async () => {
-      for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight * 0.8) {
-        window.scrollTo(0, y)
-        await new Promise((r) => setTimeout(r, 120))
+      // behavior "instant": the site uses smooth scrolling, which would let each step cancel the previous one.
+      for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight * 0.7) {
+        window.scrollTo({ top: y, behavior: 'instant' })
+        await new Promise((r) => setTimeout(r, 160))
       }
-      window.scrollTo(0, 0)
+      window.scrollTo({ top: 0, behavior: 'instant' })
     })
     await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {})
     await page.waitForTimeout(700)

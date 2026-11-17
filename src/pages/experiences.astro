@@ -1,5 +1,104 @@
 ---
-import PendingPage from '../components/common/PendingPage.astro';
+import ClosingCta from '../components/common/ClosingCta.astro';
+import PageHero from '../components/common/PageHero.astro';
+import ExperienceSection from '../components/experiences/ExperienceSection.astro';
+import { experiences } from '../data/experiences';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const variants = ['plate', 'band', 'pair', 'plate', 'band'] as const;
 ---
 
-<PendingPage title="Experiences" phase={2} summary="Five ways to travel Indonesia: highlands, islands and ocean, wilderness, culture, and remote escapes." />
+<BaseLayout
+  title="Experiences"
+  description="Five ways to travel Indonesia with TERRAWAY: mountains and highlands, islands and ocean, wilderness, culture and heritage, and remote escapes."
+  navTone="overlay"
+  ogPhoto="bromo-mist"
+>
+  <PageHero
+    kicker="Experiences"
+    title="Five ways <em>into</em> Indonesia"
+    lede="Every journey we plan starts from a way of travelling: up a mountain, out on the water, deep in the forest, into a village, or off the edge of the timetable. Choose the one that pulls at you."
+    photo="bromo-mist"
+    place="Tengger caldera, East Java"
+    coords={[-7.9425, 112.953]}
+  />
+
+  <nav class="xp-nav" aria-label="Experience categories">
+    <div class="container">
+      <ol class="xp-nav__list" role="list">
+        {
+          experiences.map((xp, i) => (
+            <li>
+              <a href={`#${xp.slug}`} class="xp-nav__link">
+                <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                {xp.name}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </nav>
+
+  {experiences.map((xp, i) => <ExperienceSection experience={xp} index={i} variant={variants[i]} />)}
+
+  <ClosingCta
+    photo="sumba-horses"
+    title="Two experiences in <em>one</em> journey?"
+    text="Many travellers combine a mountain with the sea, or a village stay with a reef. Tell us what you would like to pair and we will tell you whether the distances make sense."
+    primary={{ href: '/contact', label: 'Get in Touch' }}
+    secondary={{ href: '/journeys', label: 'Explore Journeys' }}
+  />
+</BaseLayout>
+
+<style>
+  .xp-nav {
+    position: sticky;
+    top: var(--nav-height);
+    z-index: 20;
+    background: rgb(247 244 236 / 0.97);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .xp-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.75rem;
+    padding-block: 0.25rem;
+  }
+
+  .xp-nav__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding-top: 0.7rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+
+  .xp-nav__link span {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--text-accent-strong);
+  }
+
+  .xp-nav__link:hover {
+    color: var(--text-accent-strong);
+  }
+
+  /* On phones the sub-navigation scrolls away with the page instead of covering it. */
+  @media (max-width: 47.99rem) {
+    .xp-nav {
+      position: static;
+    }
+
+    .xp-nav__list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-block: 0.75rem;
+    }
+  }
+</style>

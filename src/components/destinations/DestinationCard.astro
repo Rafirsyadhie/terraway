@@ -1,0 +1,130 @@
+---
+import type { Destination } from '../../data/destinations';
+import { categoryName, regionName } from '../../data/taxonomy';
+import { formatCoords } from '../../lib/geo';
+import Photo from '../common/Photo.astro';
+
+interface Props {
+  destination: Destination;
+  /** crop shape, chosen by the layout it sits in */
+  shape?: 'wide' | 'tall' | 'square' | 'standard';
+  sizes: string;
+  headingLevel?: 'h2' | 'h3';
+  class?: string;
+  /** use the hero photograph instead of the card photograph */
+  useHero?: boolean;
+  /** extra attributes for client-side filtering */
+  filterable?: boolean;
+  /** position in a filterable grid; drives the layout pattern until the filter script takes over */
+  index?: number;
+}
+
+const { destination: d, shape = 'standard', sizes, headingLevel = 'h3', class: className, useHero = false, filterable = false, index } = Astro.props;
+const ratios = { wide: 3 / 2, tall: 4 / 5, square: 1, standard: 4 / 3 };
+const Heading = headingLevel;
+const searchText = [d.name, d.area, regionName(d.region), d.summary, d.intro, d.anchor, ...d.categories.map(categoryName)].join(' ').toLowerCase();
+---
+
+<article
+  class:list={['dest-card', `dest-card--${shape}`, className]}
+  data-filter-item={filterable ? '' : undefined}
+  data-f-region={filterable ? d.region : undefined}
+  data-f-category={filterable ? d.categories.join(' ') : undefined}
+  data-search={filterable ? searchText : undefined}
+  data-slot={index}
+>
+  <Photo name={useHero ? d.hero : d.card} sizes={sizes} ratio={ratios[shape]} zoom class="dest-card__photo" />
+  <div class="dest-card__body">
+    <p class="dest-card__meta">
+      <span>{regionName(d.region)}</span>
+      <span class="dest-card__coords" aria-hidden="true">{formatCoords(d.coords)}</span>
+    </p>
+    <Heading class="dest-card__title">
+      <a href={`/destinations/${d.slug}`} class="dest-card__link">{d.name}</a>
+    </Heading>
+    <p class="dest-card__summary">{d.summary}</p>
+    <p class="dest-card__cats"><span class="visually-hidden">Landscapes: </span>{d.categories.map(categoryName).join(' · ')}</p>
+  </div>
+</article>
+
+<style>
+  .dest-card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 1.1rem;
+  }
+
+  .dest-card__body {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .dest-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  .dest-card__coords {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+
+  .dest-card__title {
+    font-size: var(--step-3);
+    line-height: 1.12;
+  }
+
+  .dest-card--wide .dest-card__title {
+    font-size: var(--step-4);
+  }
+
+  /* The whole card is one link target; the visible link is the title. */
+  .dest-card__link {
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--dur-hover) var(--ease-out);
+  }
+
+  .dest-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .dest-card:hover .dest-card__link {
+    background-size: 100% 1px;
+  }
+
+  .dest-card__link:focus-visible {
+    outline: none;
+  }
+
+  .dest-card:has(.dest-card__link:focus-visible) {
+    outline: 2px solid var(--clay);
+    outline-offset: 6px;
+  }
+
+  .dest-card:has(.dest-card__link:focus-visible) :global(img) {
+    transform: scale(1.045);
+  }
+
+  .dest-card__summary {
+    color: var(--text-secondary);
+    max-width: 34em;
+  }
+
+  .dest-card__cats {
+    margin-top: 0.25rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-accent-strong);
+  }
+</style>

@@ -1,0 +1,13 @@
+---
+// TODO(phase-4): replaced by the full article page.
+import PendingPage from '../../components/common/PendingPage.astro';
+import { articles } from '../../data/articles';
+
+export function getStaticPaths() {
+  return articles.map((a) => ({ params: { slug: a.slug }, props: { article: a } }));
+}
+
+const { article } = Astro.props;
+---
+
+<PendingPage title={article.title} phase={4} summary={article.dek} />

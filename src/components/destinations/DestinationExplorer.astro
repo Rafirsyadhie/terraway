@@ -1,0 +1,225 @@
+---
+import { destinations } from '../../data/destinations';
+import { categories, regions } from '../../data/taxonomy';
+import FilterChips from '../common/FilterChips.astro';
+import DestinationCard from './DestinationCard.astro';
+---
+
+<section class="explorer section" aria-labelledby="explorer-title" id="explore" data-filter-root data-noun="destination">
+  <div class="container">
+    <header class="explorer__head">
+      <h2 id="explorer-title" class="display h-sub">Find your <em>way in</em></h2>
+      <p class="explorer__hint">Search by name, region or landscape, or narrow the list with the filters.</p>
+    </header>
+
+    <form class="explorer__form" data-filter-form role="search" aria-label="Filter destinations">
+      <div class="explorer__search">
+        <label for="dest-q" class="explorer__label">Search destinations</label>
+        <div class="explorer__field">
+          <svg class="explorer__icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="6" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M12 12l5 5" stroke="currentColor" stroke-width="1.5" /></svg>
+          <input id="dest-q" name="q" type="search" placeholder="Try “reef”, “Toraja” or “volcano”" autocomplete="off" />
+        </div>
+      </div>
+      <FilterChips name="region" legend="Region" options={regions} allLabel="All regions" />
+      <FilterChips name="category" legend="Landscape" options={categories} allLabel="All landscapes" />
+      <div class="explorer__status">
+        <p class="explorer__count" data-filter-count aria-live="polite" tabindex="-1">Showing all {destinations.length} destinations</p>
+        <button class="btn btn--ghost explorer__reset" type="button" data-filter-reset disabled>Clear filters</button>
+      </div>
+    </form>
+
+    <div class="explorer__grid">
+      {
+        destinations.map((d, i) => (
+          <DestinationCard
+            destination={d}
+            filterable
+            shape="standard"
+            sizes="(min-width: 64rem) 40vw, (min-width: 48rem) 50vw, 100vw"
+            index={i}
+          />
+        ))
+      }
+    </div>
+
+    <div class="explorer__empty" data-filter-empty hidden>
+      <p class="display explorer__empty-title">Nothing matches that combination.</p>
+      <p>Try a different region or landscape, or clear the filters to see all eleven destinations. If you are looking for somewhere we do not list, we are happy to talk about it.</p>
+      <div class="explorer__empty-actions">
+        <button class="btn" type="button" data-filter-clear>Show all destinations</button>
+        <a class="link" href="/contact">Get in Touch <span class="link__mark" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initFilters } from '../../scripts/filter-list';
+  const root = document.querySelector<HTMLElement>('#explore[data-filter-root]');
+  if (root) initFilters(root);
+</script>
+
+<style>
+  .explorer__head {
+    display: grid;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .explorer__hint {
+    color: var(--text-secondary);
+  }
+
+  /* Filters need JavaScript; without it the full list simply shows and no dead controls are displayed. */
+  :global(html:not(.js)) .explorer__form {
+    display: none;
+  }
+
+  .explorer__form {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+  }
+
+  .explorer__label {
+    display: block;
+    margin-bottom: 0.6rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .explorer__field {
+    position: relative;
+  }
+
+  .explorer__icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  .explorer__field input {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem 0.75rem 2.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    background: var(--ivory);
+    font-size: 1rem;
+    transition: border-color var(--dur-hover) var(--ease-out);
+  }
+
+  .explorer__field input::placeholder {
+    color: var(--text-secondary);
+  }
+
+  .explorer__field input:hover {
+    border-color: var(--forest);
+  }
+
+  .explorer__field input:focus-visible {
+    outline: 2px solid var(--clay);
+    outline-offset: 1px;
+    border-color: var(--forest);
+  }
+
+  .explorer__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .explorer__count {
+    font-weight: 600;
+  }
+
+  .explorer__count:focus {
+    outline: none;
+  }
+
+  .explorer__reset:disabled {
+    opacity: 0.45;
+  }
+
+  .explorer__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--column-gap);
+    row-gap: 3.5rem;
+    align-items: start;
+  }
+
+  .explorer__grid > :global(*) {
+    grid-column: 1 / -1;
+  }
+
+  /* Tablet: one full-width card, then a pair, repeating. */
+  @media (min-width: 48rem) {
+    .explorer__grid > :global([data-slot]) {
+      grid-column: span 4;
+    }
+
+    .explorer__grid > :global([data-slot='0']),
+    .explorer__grid > :global([data-slot='3']),
+    .explorer__grid > :global([data-slot='6']),
+    .explorer__grid > :global([data-slot='9']) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Desktop: a 7/5 pair, then three at 4/4/4, repeating. The pattern follows visible order after filtering. */
+  @media (min-width: 64rem) {
+    .explorer__grid {
+      row-gap: 4.5rem;
+    }
+
+    .explorer__grid > :global([data-slot]) {
+      grid-column: span 4;
+    }
+
+    .explorer__grid > :global([data-slot='0']),
+    .explorer__grid > :global([data-slot='5']),
+    .explorer__grid > :global([data-slot='10']) {
+      grid-column: span 7;
+    }
+
+    .explorer__grid > :global([data-slot='1']),
+    .explorer__grid > :global([data-slot='6']) {
+      grid-column: span 5;
+      margin-top: 4rem;
+    }
+  }
+
+  .explorer__empty {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    max-width: 38rem;
+    padding: 2.5rem 0;
+    color: var(--text-secondary);
+  }
+
+  .explorer__empty-title {
+    font-size: var(--step-3);
+    color: var(--text-primary);
+  }
+
+  .explorer__empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    margin-top: 0.5rem;
+  }
+</style>

@@ -1,0 +1,305 @@
+---
+/**
+ * One experience category. Three compositions rotate down the page so consecutive sections never share a layout:
+ *  "plate"  large portrait photograph beside the text
+ *  "band"   a wide photographic band with the text set below in two columns
+ *  "pair"   text first, two supporting photographs stacked and offset
+ */
+import { getDestination } from '../../data/destinations';
+import type { Experience } from '../../data/experiences';
+import { formatPrice, journeys } from '../../data/journeys';
+import { difficultyName } from '../../data/taxonomy';
+import Photo from '../common/Photo.astro';
+
+interface Props {
+  experience: Experience;
+  index: number;
+  variant: 'plate' | 'band' | 'pair';
+}
+
+const { experience: xp, index, variant } = Astro.props;
+const related = journeys.filter((j) => j.experience === xp.slug);
+const no = String(index + 1).padStart(2, '0');
+---
+
+<section class:list={['xps', `xps--${variant}`, { 'surface-alt': index % 2 === 1 }]} id={xp.slug} aria-labelledby={`${xp.slug}-title`}>
+  <div class="container xps__layout">
+    {
+      variant === 'plate' && (
+        <Photo name={xp.hero} sizes="(min-width: 64rem) 46vw, 100vw" ratio={4 / 5} caption class="xps__plate" />
+      )
+    }
+    {
+      variant === 'band' && (
+        <Photo name={xp.hero} sizes="100vw" ratio={21 / 9} caption class="xps__band" parallax />
+      )
+    }
+
+    <div class="xps__text">
+      <p class="xps__no" aria-hidden="true">No. {no}</p>
+      <h2 id={`${xp.slug}-title`} class="display h-section">{xp.name}</h2>
+      <p class="xps__line">{xp.line}</p>
+      <p class="lede">{xp.description}</p>
+      <div class="body-copy">
+        {xp.detail.map((p) => <p>{p}</p>)}
+      </div>
+      <p class="xps__pace"><span>The pace</span> {xp.pace}</p>
+    </div>
+
+    {
+      variant === 'pair' && (
+        <div class="xps__pair">
+          <Photo name={xp.hero} sizes="(min-width: 64rem) 30vw, 70vw" ratio={4 / 5} caption class="xps__pair-a" />
+          <Photo name={xp.supporting[0]} sizes="(min-width: 64rem) 20vw, 50vw" ratio={1} caption class="xps__pair-b" />
+        </div>
+      )
+    }
+
+    <div class="xps__aside">
+      <div class="xps__places">
+        <h3 class="xps__label">Where</h3>
+        <ul role="list">
+          {
+            xp.places.map((p) =>
+              p.destination ? (
+                <li>
+                  <a href={`/destinations/${p.destination}`}>{p.name}</a>
+                </li>
+              ) : (
+                <li class="xps__unlinked">
+                  {p.name} <span class="xps__on-request">on request</span>
+                </li>
+              ),
+            )
+          }
+        </ul>
+      </div>
+
+      <div class="xps__journeys">
+        <h3 class="xps__label">Journeys</h3>
+        {
+          related.length > 0 ? (
+            <ul role="list">
+              {related.map((j) => (
+                <li class="xps__journey">
+                  <a href={`/journeys/${j.slug}`} class="xps__journey-title">{j.title}</a>
+                  <span class="xps__journey-meta">
+                    {j.days} days · {difficultyName(j.difficulty)} · {getDestination(j.destinations[0])!.name} · from {formatPrice(j.priceFrom)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="xps__none">No set departures yet. We plan these on request.</p>
+          )
+        }
+        <a class="link" href={`/journeys?experience=${xp.slug}`}>
+          Explore Journeys<span class="visually-hidden"> in {xp.name}</span> <span class="link__mark" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .xps {
+    padding-block: var(--section-space);
+    scroll-margin-top: calc(var(--nav-height) + 4rem);
+  }
+
+  .xps__layout {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .xps__text {
+    display: grid;
+    gap: 1.1rem;
+    align-content: start;
+  }
+
+  .xps__no {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-1);
+    color: var(--text-accent-strong);
+  }
+
+  .xps__line {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-2);
+    line-height: 1.3;
+    color: var(--text-secondary);
+    max-width: 24em;
+  }
+
+  .xps__pace {
+    display: grid;
+    gap: 0.2rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+    max-width: 34em;
+  }
+
+  .xps__pace span {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-accent-strong);
+  }
+
+  .xps__aside {
+    display: grid;
+    gap: 2rem;
+    align-content: start;
+  }
+
+  .xps__label {
+    width: 100%;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border-strong);
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .xps__places ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+  }
+
+  .xps__places a,
+  .xps__unlinked {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    font-weight: 600;
+  }
+
+  .xps__places a {
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+
+  .xps__places a:hover {
+    color: var(--text-accent-strong);
+  }
+
+  .xps__unlinked {
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .xps__on-request {
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .xps__journeys {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: start;
+  }
+
+  .xps__journeys ul {
+    display: grid;
+    width: 100%;
+  }
+
+  .xps__journey {
+    display: grid;
+    gap: 0.15rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .xps__journey-title {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    text-decoration: none;
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .xps__journey-title:hover {
+    color: var(--text-accent-strong);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .xps__journey-meta {
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  .xps__none {
+    color: var(--text-secondary);
+  }
+
+  .xps__pair {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  :global(.xps__pair-a) {
+    grid-column: 1 / span 9;
+    grid-row: 1;
+  }
+
+  :global(.xps__pair-b) {
+    grid-column: 6 / span 7;
+    grid-row: 1;
+    margin-top: 60%;
+    position: relative;
+  }
+
+  :global(.xps__pair-b .photo) {
+    outline: 10px solid var(--surface-page);
+  }
+
+  .surface-alt :global(.xps__pair-b .photo) {
+    outline-color: var(--surface-alt);
+  }
+
+  @media (min-width: 64rem) {
+    .xps--plate .xps__layout {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      column-gap: clamp(3rem, 6vw, 6rem);
+      row-gap: 3rem;
+    }
+
+    .xps--plate :global(.xps__plate) {
+      grid-row: span 2;
+    }
+
+    .xps--band .xps__layout {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      column-gap: clamp(3rem, 6vw, 6rem);
+      row-gap: 3.5rem;
+    }
+
+    .xps--band :global(.xps__band) {
+      grid-column: 1 / -1;
+    }
+
+    .xps--pair .xps__layout {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      column-gap: clamp(3rem, 6vw, 6rem);
+      row-gap: 3rem;
+    }
+
+    .xps--pair .xps__aside {
+      grid-column: 1;
+    }
+
+    .xps--pair .xps__pair {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+</style>

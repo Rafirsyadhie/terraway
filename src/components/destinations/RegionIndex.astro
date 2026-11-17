@@ -1,0 +1,137 @@
+---
+import { destinations } from '../../data/destinations';
+import { regions } from '../../data/taxonomy';
+import SectionHead from '../common/SectionHead.astro';
+
+const notes: Record<string, string> = {
+  sumatra: 'Rainforest and volcanic highlands along the Barisan range, and the last wild Sumatran orangutans.',
+  java: 'The most populous island, and a chain of active volcanoes from the Sunda Strait to Banyuwangi.',
+  'bali-nusa-tenggara': 'An arc of islands growing drier to the east: Lombok, Sumbawa, Komodo, Flores, Sumba.',
+  kalimantan: 'Indonesian Borneo: peat-swamp forest, wide brown rivers and the orangutans of the south coast.',
+  sulawesi: 'A strangely shaped island of highland cultures and, offshore, some of the healthiest reefs in the country.',
+  maluku: 'The original Spice Islands, scattered across the Banda Sea, reached by long boat rides.',
+  papua: 'The western half of New Guinea, home to Raja Ampat and the richest marine life on Earth.',
+};
+---
+
+<section class="regions section surface-alt" aria-labelledby="regions-title">
+  <div class="container">
+    <SectionHead no={2} label="Regional exploration" title="Seven regions, <em>one</em> archipelago" id="regions-title" />
+    <ol class="regions__list" role="list">
+      {
+        regions.map((r, i) => {
+          const inRegion = destinations.filter((d) => d.region === r.slug);
+          return (
+            <li class="regions__item" data-reveal style={`--reveal-delay: ${i * 40}ms`}>
+              <span class="regions__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <div class="regions__main">
+                <h3 class="regions__name display">{r.name}</h3>
+                <p class="regions__note">{notes[r.slug]}</p>
+              </div>
+              <ul class="regions__dests" role="list" aria-label={`Destinations in ${r.name}`}>
+                {inRegion.map((d) => (
+                  <li>
+                    <a href={`/destinations/${d.slug}`}>{d.name}</a>
+                  </li>
+                ))}
+              </ul>
+              <a class="regions__show" href={`/destinations?region=${r.slug}#explore`} data-filter-target="explore" data-facet="region" data-value={r.slug}>
+                Show in the list<span class="visually-hidden">: {r.name}</span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .regions__list {
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .regions__item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.75rem 1rem;
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .regions__no {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-1);
+    color: var(--text-accent-strong);
+  }
+
+  .regions__main {
+    display: grid;
+    gap: 0.4rem;
+  }
+
+  .regions__name {
+    font-size: var(--step-3);
+    line-height: 1.1;
+  }
+
+  .regions__note {
+    color: var(--text-secondary);
+    max-width: 34em;
+  }
+
+  .regions__dests,
+  .regions__show {
+    grid-column: 2;
+  }
+
+  .regions__dests {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+
+  .regions__dests a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+
+  .regions__dests a:hover {
+    color: var(--text-accent-strong);
+    text-decoration-color: currentColor;
+  }
+
+  .regions__show {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+
+  .regions__show:hover {
+    color: var(--text-primary);
+  }
+
+  @media (min-width: 64rem) {
+    .regions__item {
+      grid-template-columns: 3.5rem minmax(0, 5fr) minmax(0, 4fr) auto;
+      align-items: baseline;
+      gap: 2rem;
+    }
+
+    .regions__dests,
+    .regions__show {
+      grid-column: auto;
+    }
+  }
+</style>

@@ -1,0 +1,96 @@
+---
+import Chapter from '../common/Chapter.astro';
+import Photo from '../common/Photo.astro';
+---
+
+<section id="after-hero" class="intro section" aria-labelledby="intro-title">
+  <div class="container grid intro__grid">
+    <div class="intro__text">
+      <Chapter no={1} label="Who we are" />
+      <h2 id="intro-title" class="visually-hidden">About TERRAWAY</h2>
+      <p class="intro__statement display" data-reveal>
+        TERRAWAY plans journeys for people who would rather walk into a village <em>at dusk</em> than queue at a
+        viewpoint at noon.
+      </p>
+      <div class="body-copy" data-reveal style="--reveal-delay: 80ms">
+        <p>
+          We work across seven regions of Indonesia, from Sumatra’s rainforests to the reefs of Papua. Every route is
+          built around the people who live there: the guides, boat crews, weavers and homestay families who make a
+          place what it is.
+        </p>
+        <p>
+          The journeys are small, the pace is unhurried, and the hard parts are described honestly before you go, so
+          that when you stand on a crater rim or sit down to dinner in a clan house, you are ready for it.
+        </p>
+      </div>
+      <a class="link" href="/our-story" data-reveal style="--reveal-delay: 140ms">
+        Read Our Story <span class="link__mark" aria-hidden="true"></span>
+      </a>
+    </div>
+
+    <div class="intro__photos">
+      <Photo name="toraja-roofs" sizes="(min-width: 64rem) 28vw, (min-width: 48rem) 50vw, 80vw" ratio={4 / 5} caption class="intro__photo-a" />
+      <Photo name="flores-waerebo-cloud" sizes="(min-width: 64rem) 18vw, (min-width: 48rem) 34vw, 56vw" ratio={3 / 4} caption class="intro__photo-b" parallax />
+    </div>
+  </div>
+</section>
+
+<style>
+  .intro__grid {
+    row-gap: 3.5rem;
+  }
+
+  .intro__text {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 1.75rem;
+    align-content: start;
+  }
+
+  .intro__statement {
+    font-size: var(--step-4);
+    line-height: 1.16;
+    max-width: 17em;
+  }
+
+  .intro__photos {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .intro__photo-a {
+    grid-column: 1 / span 9;
+    grid-row: 1;
+  }
+
+  .intro__photo-b {
+    grid-column: 6 / span 7;
+    grid-row: 1;
+    margin-top: 55%;
+    position: relative;
+    z-index: 1;
+  }
+
+  .intro__photo-b :global(.photo) {
+    outline: 10px solid var(--surface-page);
+  }
+
+  @media (min-width: 48rem) {
+    .intro__photos {
+      grid-column: 2 / span 6;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .intro__text {
+      grid-column: 1 / span 6;
+      padding-top: 1rem;
+    }
+
+    .intro__photos {
+      grid-column: 8 / span 5;
+    }
+  }
+</style>

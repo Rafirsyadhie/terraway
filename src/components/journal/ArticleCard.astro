@@ -1,0 +1,125 @@
+---
+import { articleCategoryName, formatDate, readingTime, type Article } from '../../data/articles';
+import Photo from '../common/Photo.astro';
+
+interface Props {
+  article: Article;
+  sizes: string;
+  layout?: 'stack' | 'row' | 'feature';
+  headingLevel?: 'h2' | 'h3';
+  class?: string;
+  filterable?: boolean;
+}
+
+const { article: a, sizes, layout = 'stack', headingLevel = 'h3', class: className, filterable = false } = Astro.props;
+const Heading = headingLevel;
+const ratio = layout === 'feature' ? 3 / 2 : layout === 'row' ? 1 : 4 / 3;
+const minutes = readingTime(a);
+---
+
+<article
+  class:list={['article-card', `article-card--${layout}`, className]}
+  data-filter-item={filterable ? '' : undefined}
+  data-f-category={filterable ? a.category : undefined}
+  data-search={filterable ? [a.title, a.dek, articleCategoryName(a.category)].join(' ').toLowerCase() : undefined}
+>
+  <Photo name={a.hero} sizes={sizes} ratio={ratio} zoom class="article-card__photo" />
+  <div class="article-card__body">
+    <p class="article-card__meta">
+      <span class="article-card__cat">{articleCategoryName(a.category)}</span>
+      <span>{minutes} min read</span>
+    </p>
+    <Heading class="article-card__title">
+      <a href={`/journal/${a.slug}`} class="article-card__link">{a.title}</a>
+    </Heading>
+    {layout !== 'row' && <p class="article-card__dek">{a.dek}</p>}
+    <p class="article-card__date"><time datetime={a.date}>{formatDate(a.date)}</time></p>
+  </div>
+</article>
+
+<style>
+  .article-card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+  }
+
+  .article-card--row {
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  .article-card__body {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .article-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  .article-card__cat {
+    font-weight: 600;
+    color: var(--text-accent-strong);
+  }
+
+  .article-card__title {
+    font-size: var(--step-2);
+    line-height: 1.2;
+  }
+
+  .article-card--feature .article-card__title {
+    font-size: var(--step-4);
+    line-height: 1.1;
+  }
+
+  .article-card__link {
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--dur-hover) var(--ease-out);
+  }
+
+  .article-card__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .article-card:hover .article-card__link {
+    background-size: 100% 1px;
+  }
+
+  .article-card__link:focus-visible {
+    outline: none;
+  }
+
+  .article-card:has(.article-card__link:focus-visible) {
+    outline: 2px solid var(--clay);
+    outline-offset: 6px;
+  }
+
+  .article-card__dek {
+    color: var(--text-secondary);
+    max-width: 36em;
+  }
+
+  .article-card__date {
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 48rem) {
+    .article-card--row {
+      grid-template-columns: 8.5rem 1fr;
+    }
+  }
+</style>

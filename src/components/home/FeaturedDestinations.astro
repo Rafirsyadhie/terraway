@@ -1,0 +1,84 @@
+---
+import { getDestination } from '../../data/destinations';
+import SectionHead from '../common/SectionHead.astro';
+import DestinationCard from '../destinations/DestinationCard.astro';
+
+const komodo = getDestination('komodo')!;
+const toraja = getDestination('tana-toraja')!;
+const banda = getDestination('banda-islands')!;
+const raja = getDestination('raja-ampat')!;
+---
+
+<section class="featured section surface-alt" aria-labelledby="featured-title">
+  <div class="container">
+    <SectionHead
+      no={2}
+      label="Featured destinations"
+      title="Eleven places, <em>seven</em> regions"
+      id="featured-title"
+      link={{ href: '/destinations', label: 'Discover all destinations' }}
+    />
+
+    <div class="featured__spread">
+      <DestinationCard destination={komodo} shape="wide" useHero sizes="(min-width: 64rem) 55vw, 100vw" class="featured__a" />
+      <DestinationCard destination={toraja} shape="tall" sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" class="featured__b" />
+      <DestinationCard destination={banda} shape="tall" sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" class="featured__c" />
+      <DestinationCard destination={raja} shape="wide" useHero sizes="(min-width: 64rem) 46vw, 100vw" class="featured__d" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .featured__spread {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: var(--column-gap);
+    row-gap: 3.5rem;
+  }
+
+  .featured__spread > :global(*) {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 48rem) {
+    .featured__spread :global(.featured__a),
+    .featured__spread :global(.featured__d) {
+      grid-column: 1 / -1;
+    }
+
+    .featured__spread :global(.featured__b) {
+      grid-column: 1 / span 4;
+    }
+
+    .featured__spread :global(.featured__c) {
+      grid-column: 5 / span 4;
+      margin-top: 5rem;
+    }
+  }
+
+  /* Desktop: an offset spread, so the eye moves diagonally rather than along a row of equal cards. */
+  @media (min-width: 64rem) {
+    .featured__spread {
+      row-gap: 4rem;
+    }
+
+    .featured__spread :global(.featured__a) {
+      grid-column: 1 / span 7;
+    }
+
+    .featured__spread :global(.featured__b) {
+      grid-column: 9 / span 4;
+      margin-top: 7rem;
+    }
+
+    .featured__spread :global(.featured__c) {
+      grid-column: 2 / span 4;
+      margin-top: -4rem;
+    }
+
+    .featured__spread :global(.featured__d) {
+      grid-column: 7 / span 6;
+      margin-top: 3rem;
+    }
+  }
+</style>

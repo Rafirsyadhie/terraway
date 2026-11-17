@@ -1,0 +1,131 @@
+---
+import Chapter from '../common/Chapter.astro';
+import Photo from '../common/Photo.astro';
+
+const principles = [
+  {
+    title: 'Small groups, by design',
+    text: 'Never more than ten guests, and often six or fewer. Small enough to sleep in a village, to fit on one boat, and to change plans when the weather does.',
+  },
+  {
+    title: 'Local hands lead',
+    text: 'Guides, cooks, captains and porters come from the places we travel. They decide where we stop, what we eat, and when we should not go.',
+  },
+  {
+    title: 'Fair loads, fair pay',
+    text: 'On mountains, porter loads are kept within limits agreed with the teams who carry them. Every crew member is paid for every day, including the rest days.',
+  },
+  {
+    title: 'Leave it lighter',
+    text: 'Refill water on every boat and trek, carry all rubbish out, follow park rules on wildlife distance, and spend money where it stays: in homestays, markets and workshops.',
+  },
+];
+---
+
+<section class="philo section surface-alt" aria-labelledby="philo-title">
+  <div class="container philo__layout">
+    <div class="philo__lead" data-reveal>
+      <Chapter no={5} label="Responsible exploration" />
+      <h2 id="philo-title" class="display h-section">Travel slowly enough to be <em>invited in</em>.</h2>
+      <p class="body-copy">
+        The best moments of a journey are rarely on the itinerary. They happen when there is time to accept a cup of
+        coffee, to wait for the orangutan that might come, to walk the long way round. We plan for that, and we plan
+        so that the places we visit are glad to see the next traveller too.
+      </p>
+      <a class="link" href="/our-story#responsible">How we travel <span class="link__mark" aria-hidden="true"></span></a>
+    </div>
+
+    <Photo name="craft-phinisi" sizes="(min-width: 64rem) 22vw, (min-width: 48rem) 40vw, 70vw" ratio={2 / 3} caption parallax class="philo__photo" />
+
+    <ol class="philo__list" role="list">
+      {
+        principles.map((p, i) => (
+          <li class="philo__item" data-reveal style={`--reveal-delay: ${i * 70}ms`}>
+            <span class="philo__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="philo__title">{p.title}</h3>
+            <p>{p.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .philo__layout {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .philo__lead {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+  }
+
+  .philo__photo {
+    max-width: 22rem;
+  }
+
+  .philo__list {
+    display: grid;
+    gap: 2rem;
+    align-content: start;
+  }
+
+  .philo__item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    gap: 0.35rem 0.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .philo__no {
+    grid-row: span 2;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-1);
+    color: var(--text-accent-strong);
+  }
+
+  .philo__title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .philo__item p {
+    grid-column: 2;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 48rem) {
+    .philo__layout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+
+    .philo__lead {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .philo__layout {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .philo__lead {
+      grid-column: auto;
+      position: sticky;
+      top: calc(var(--nav-height) + 2.5rem);
+    }
+
+    .philo__photo {
+      margin-top: 8rem;
+    }
+  }
+</style>

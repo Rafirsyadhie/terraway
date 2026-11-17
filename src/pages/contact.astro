@@ -1,5 +1,356 @@
 ---
-import PendingPage from '../components/common/PendingPage.astro';
+import Coordinates from '../components/common/Coordinates.astro';
+import Photo from '../components/common/Photo.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../lib/site';
+
+const subject = encodeURIComponent('A journey with TERRAWAY');
+const body = encodeURIComponent(
+  'Where I would like to go:\nWhen, and for how long:\nHow many of us:\nHow active we like to be:\nAnything else:\n',
+);
+
+const helps = [
+  { title: 'Where, or what', text: 'A destination, or simply a landscape or experience you are drawn to.' },
+  { title: 'When and how long', text: 'Rough dates or a season, and the number of days you have, including travel to Indonesia.' },
+  { title: 'Who is travelling', text: 'How many of you, and anything we should plan around: ages, mobility, diet, health.' },
+  { title: 'Your pace', text: 'How active you like to be, and how simple a room you are happy with on a remote island.' },
+];
+
+const questions = [
+  {
+    q: 'Can I book a journey on this website?',
+    a: 'No. This site is for discovering destinations and journeys. There is no booking, reservation or payment here; every journey starts with a conversation.',
+  },
+  {
+    q: 'Are the prices on the journey pages real?',
+    a: 'They are illustrative examples for a demonstration project, shown in rupiah per person on a twin-share basis. They are not quotes or offers.',
+  },
+  {
+    q: 'Can you plan somewhere that is not on the site?',
+    a: 'Places marked "on request" on the Experiences page, such as Alor, Derawan or the Dieng Plateau, are the kind of thing we would plan individually.',
+  },
+];
 ---
 
-<PendingPage title="Contact" phase={2} summary="How to reach the TERRAWAY team about a journey." />
+<BaseLayout
+  title="Contact"
+  description="How to get in touch with TERRAWAY about a journey in Indonesia. Demonstration contact details."
+>
+  <section class="contact container" aria-labelledby="page-title">
+    <div class="contact__main">
+      <p class="contact__kicker">Contact</p>
+      <h1 id="page-title" class="display h-hero">Start with a <em>conversation</em></h1>
+      <p class="lede">
+        Every TERRAWAY journey begins the same way: you tell us where you would like to go and how you like to travel,
+        and we reply with honest advice about what fits, what does not, and why.
+      </p>
+
+      <div class="contact__card">
+        <p class="contact__label">Email</p>
+        <p class="contact__email display">
+          <a href={`mailto:${site.demoEmail}?subject=${subject}&body=${body}`} data-email>{site.demoEmail}</a>
+        </p>
+        <div class="contact__actions">
+          <a class="btn btn--accent" href={`mailto:${site.demoEmail}?subject=${subject}&body=${body}`}>Get in Touch by email</a>
+          <button class="btn btn--ghost" type="button" data-copy={site.demoEmail}>Copy address</button>
+          <span class="contact__copied" role="status" aria-live="polite" data-copy-status></span>
+        </div>
+        <p class="contact__demo">
+          <strong>Demo address.</strong> TERRAWAY is a portfolio project, and <code>.example</code> is a reserved
+          domain that cannot receive mail. The button opens your email app with a starter message, but nothing will be
+          delivered.
+        </p>
+      </div>
+    </div>
+
+    <div class="contact__visual">
+      <Photo name="phinisi-anchor" sizes="(min-width: 64rem) 34vw, 100vw" ratio={4 / 5} caption priority />
+      <Coordinates coords={[-8.4964, 119.8877]} place="Labuan Bajo, Flores" class="contact__coords" />
+      <p class="contact__visual-note">Where many of our island journeys set sail.</p>
+    </div>
+  </section>
+
+  <section class="helps section surface-alt" aria-labelledby="helps-title">
+    <div class="container helps__layout">
+      <h2 id="helps-title" class="display h-sub">What helps us <em>reply well</em></h2>
+      <ol class="helps__list" role="list">
+        {
+          helps.map((h, i) => (
+            <li class="helps__item" data-reveal style={`--reveal-delay: ${i * 60}ms`}>
+              <span class="helps__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="helps__title">{h.title}</h3>
+              <p>{h.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="qa section" aria-labelledby="qa-title">
+    <div class="container qa__layout">
+      <h2 id="qa-title" class="display h-sub">Before you <em>write</em></h2>
+      <div class="qa__list">
+        {
+          questions.map((item) => (
+            <details class="qa__item">
+              <summary>
+                <span>{item.q}</span>
+                <span class="qa__icon" aria-hidden="true" />
+              </summary>
+              <p>{item.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((button) => {
+    const status = document.querySelector<HTMLElement>('[data-copy-status]');
+    button.addEventListener('click', async () => {
+      const text = button.dataset.copy ?? '';
+      try {
+        await navigator.clipboard.writeText(text);
+        if (status) status.textContent = 'Address copied';
+      } catch {
+        // Clipboard can be blocked (insecure context, permissions): select the address so it can be copied by hand.
+        const link = document.querySelector<HTMLElement>('[data-email]');
+        if (link) {
+          const range = document.createRange();
+          range.selectNodeContents(link);
+          const selection = window.getSelection();
+          selection?.removeAllRanges();
+          selection?.addRange(range);
+        }
+        if (status) status.textContent = 'Address selected: press Ctrl+C or Cmd+C to copy';
+      }
+      window.setTimeout(() => {
+        if (status) status.textContent = '';
+      }, 4000);
+    });
+  });
+</script>
+
+<style>
+  .contact {
+    display: grid;
+    gap: 3rem;
+    padding-top: calc(var(--nav-height) + var(--section-space-tight));
+    padding-bottom: var(--section-space-tight);
+  }
+
+  .contact__main {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+  }
+
+  .contact__kicker {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-accent-strong);
+  }
+
+  .contact__card {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+  }
+
+  .contact__label {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .contact__email {
+    font-size: var(--step-3);
+    overflow-wrap: anywhere;
+  }
+
+  .contact__email a {
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+
+  .contact__email a:hover {
+    color: var(--text-accent-strong);
+    text-decoration-color: currentColor;
+  }
+
+  .contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .contact__copied {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--success);
+  }
+
+  .contact__demo {
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  .contact__demo strong {
+    color: var(--text-primary);
+  }
+
+  .contact__visual {
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+  }
+
+  .contact__coords {
+    margin-top: 0.5rem;
+    color: var(--text-accent-strong);
+  }
+
+  .contact__visual-note {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--text-secondary);
+  }
+
+  .helps__layout,
+  .qa__layout {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .helps__list {
+    display: grid;
+    gap: 2rem var(--column-gap);
+  }
+
+  .helps__item {
+    display: grid;
+    gap: 0.4rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .helps__no {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--text-accent-strong);
+  }
+
+  .helps__title {
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    font-weight: 500;
+  }
+
+  .helps__item p {
+    color: var(--text-secondary);
+  }
+
+  .qa__list {
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .qa__item {
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .qa__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 3.5rem;
+    padding-block: 1rem;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    line-height: 1.25;
+    list-style: none;
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+
+  .qa__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .qa__item summary:hover {
+    color: var(--text-accent-strong);
+  }
+
+  .qa__icon {
+    position: relative;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .qa__icon::before,
+  .qa__icon::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform var(--dur-hover) var(--ease-out);
+  }
+
+  .qa__icon::after {
+    transform: rotate(90deg);
+  }
+
+  .qa__item[open] .qa__icon::after {
+    transform: rotate(0deg);
+  }
+
+  .qa__item p {
+    padding-bottom: 1.25rem;
+    color: var(--text-secondary);
+    max-width: 40em;
+  }
+
+  @media (min-width: 48rem) {
+    .helps__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .contact {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(3rem, 6vw, 6rem);
+      align-items: start;
+    }
+
+    .contact__visual {
+      margin-top: 4rem;
+    }
+
+    .helps__layout,
+    .qa__layout {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    .helps__list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .helps__layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

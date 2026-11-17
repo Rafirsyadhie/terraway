@@ -1,0 +1,110 @@
+---
+import type { PhotoKey } from '../../lib/photos';
+import { getPhoto } from '../../lib/photos';
+import Photo from './Photo.astro';
+
+interface Action {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  photo: PhotoKey;
+  title: string;
+  text: string;
+  primary: Action;
+  secondary?: Action;
+  focus?: [number, number];
+}
+
+const { photo, title, text, primary, secondary, focus } = Astro.props;
+const p = getPhoto(photo);
+---
+
+<section class="cta on-photo" aria-labelledby="closing-cta-title">
+  <div class="cta__media" aria-hidden="true">
+    <Photo name={photo} sizes="100vw" alt="" focus={focus} parallax maxWidth={2560} />
+  </div>
+  <div class="cta__content container">
+    <h2 id="closing-cta-title" class="display h-section cta__title" set:html={title} data-reveal />
+    <p class="cta__text" data-reveal style="--reveal-delay: 80ms">{text}</p>
+    <div class="cta__actions" data-reveal style="--reveal-delay: 160ms">
+      <a class="btn btn--accent" href={primary.href}>{primary.label}</a>
+      {secondary && <a class="btn btn--ghost" href={secondary.href}>{secondary.label}</a>}
+    </div>
+  </div>
+  <p class="cta__credit">
+    {p.caption}. Photo: <a href={p.credit.url} target="_blank" rel="noopener">{p.credit.name}<span class="visually-hidden"> on Unsplash (opens in a new tab)</span></a> / Unsplash
+  </p>
+</section>
+
+<style>
+  .cta {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(30rem, 78vh, 46rem);
+    display: grid;
+    align-items: center;
+    color: var(--ivory);
+    background: var(--forest-deep);
+    overflow: hidden;
+  }
+
+  .cta__media {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .cta__media :global(.photo-frame),
+  .cta__media :global(.photo) {
+    height: 100%;
+    aspect-ratio: auto !important;
+  }
+
+  .cta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(100deg, rgb(18 26 21 / 0.82) 0%, rgb(18 26 21 / 0.55) 48%, rgb(18 26 21 / 0.2) 100%);
+  }
+
+  .cta__content {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: var(--section-space);
+  }
+
+  .cta__title {
+    max-width: 12em;
+  }
+
+  .cta__text {
+    max-width: 32em;
+    font-size: var(--step-1);
+    line-height: 1.55;
+    color: var(--linen);
+  }
+
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .cta__credit {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 1rem;
+    left: var(--gutter);
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--text-inverse-muted);
+  }
+
+  .cta__credit a {
+    color: var(--linen);
+  }
+</style>

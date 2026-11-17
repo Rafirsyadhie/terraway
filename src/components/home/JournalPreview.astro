@@ -11,9 +11,9 @@ const rest = articles.filter((a) => a !== featured).slice(0, 3);
   <div class="container">
     <SectionHead no={6} label="From the journal" title="Field notes and <em>long reads</em>" id="journal-preview-title" link={{ href: '/journal', label: 'Read the journal' }} />
     <div class="journal-preview__grid">
-      <ArticleCard article={featured} layout="feature" sizes="(min-width: 64rem) 55vw, 100vw" class="journal-preview__feature" />
+      <ArticleCard article={featured} layout="feature" sizes="(min-width: 64rem) 55vw, 100vw" class="journal-preview__feature" morph />
       <div class="journal-preview__list">
-        {rest.map((a) => <ArticleCard article={a} layout="row" sizes="136px" />)}
+        {rest.map((a) => <ArticleCard article={a} layout="row" sizes="136px" morph />)}
       </div>
     </div>
   </div>

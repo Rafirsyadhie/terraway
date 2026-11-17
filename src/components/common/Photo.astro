@@ -22,6 +22,8 @@ interface Props {
   caption?: boolean | string;
   maxWidth?: number;
   quality?: number;
+  /** view-transition-name for a shared-element morph between pages (must be unique on the page) */
+  transitionName?: string;
 }
 
 const {
@@ -37,6 +39,7 @@ const {
   caption = false,
   maxWidth,
   quality,
+  transitionName,
 } = Astro.props;
 
 const photo = getPhoto(name);
@@ -53,7 +56,7 @@ const Tag = caption ? 'figure' : 'div';
 <Tag class:list={['photo-frame', className]}>
   <div
     class:list={['photo', { 'photo--zoom': zoom }]}
-    style={`aspect-ratio: ${r.toFixed(4)}`}
+    style={`aspect-ratio: ${r.toFixed(4)}${transitionName ? `; view-transition-name: ${transitionName}` : ''}`}
     data-parallax={parallax ? '' : undefined}
   >
     <img

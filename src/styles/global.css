@@ -185,6 +185,12 @@ button:disabled,
   navigation: auto;
 }
 
+/* Shared elements (a card photo becoming an article hero) move a little slower than the page crossfade. */
+::view-transition-group(*) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-out);
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: var(--dur-page);

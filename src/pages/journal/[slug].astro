@@ -1,13 +1,460 @@
 ---
-// TODO(phase-4): replaced by the full article page.
-import PendingPage from '../../components/common/PendingPage.astro';
-import { articles } from '../../data/articles';
+import Photo from '../../components/common/Photo.astro';
+import ArticleCard from '../../components/journal/ArticleCard.astro';
+import { articleCategoryName, articles, formatDate, readingTime, type Article } from '../../data/articles';
+import { getDestination } from '../../data/destinations';
+import { formatCoords } from '../../lib/geo';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export function getStaticPaths() {
-  return articles.map((a) => ({ params: { slug: a.slug }, props: { article: a } }));
+  const sorted = [...articles].sort((a, b) => b.date.localeCompare(a.date));
+  return sorted.map((a, i) => ({
+    params: { slug: a.slug },
+    props: { article: a, newer: sorted[i - 1] ?? null, older: sorted[i + 1] ?? null },
+  }));
 }
 
-const { article } = Astro.props;
+interface Props {
+  article: Article;
+  newer: Article | null;
+  older: Article | null;
+}
+
+const { article: a, newer, older } = Astro.props;
+const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const headings = a.body.filter((b): b is { type: 'h2'; text: string } => b.type === 'h2').map((h) => ({ text: h.text, id: slugify(h.text) }));
+const places = a.destinations.map((s) => getDestination(s)!).filter(Boolean);
+// Related: same category first, then articles that share a destination, then the most recent.
+const related = [...articles]
+  .filter((x) => x.slug !== a.slug)
+  .map((x) => ({
+    x,
+    score: (x.category === a.category ? 2 : 0) + (x.destinations.some((d) => a.destinations.includes(d)) ? 1 : 0),
+  }))
+  .sort((p, q) => q.score - p.score || q.x.date.localeCompare(p.x.date))
+  .slice(0, 3)
+  .map((p) => p.x);
+const minutes = readingTime(a);
+let firstParagraph = true;
 ---
 
-<PendingPage title={article.title} phase={4} summary={article.dek} />
+<BaseLayout title={a.title} description={a.dek} ogPhoto={a.hero}>
+  <div class="progress" aria-hidden="true"></div>
+
+  <article class="article">
+    <header class="article__head container">
+      <nav class="article__crumbs" aria-label="Breadcrumb">
+        <a href="/journal">Journal</a>
+        <span aria-hidden="true">/</span>
+        <a href={`/journal?category=${a.category}`}>{articleCategoryName(a.category)}</a>
+      </nav>
+      <h1 class="display article__title">{a.title}</h1>
+      <p class="article__dek">{a.dek}</p>
+      <p class="article__meta">
+        <span>By the TERRAWAY editors</span>
+        <span><time datetime={a.date}>{formatDate(a.date)}</time></span>
+        <span>{minutes} min read</span>
+      </p>
+    </header>
+
+    <div class="article__hero container">
+      <Photo name={a.hero} sizes="(min-width: 90rem) 1312px, 100vw" ratio={21 / 10} priority caption transitionName={`article-${a.slug}`} maxWidth={2560} />
+    </div>
+
+    <div class="article__layout container">
+      <aside class="toc" aria-labelledby="toc-title">
+        <p id="toc-title" class="toc__title">In this article</p>
+        <ol role="list">
+          {headings.map((h) => <li><a href={`#${h.id}`}>{h.text}</a></li>)}
+        </ol>
+      </aside>
+
+      <div class="prose">
+        {
+          a.body.map((block) => {
+            if (block.type === 'p') {
+              const lead = firstParagraph;
+              firstParagraph = false;
+              return <p class:list={{ 'prose__lead': lead }}>{block.text}</p>;
+            }
+            if (block.type === 'h2') return <h2 id={slugify(block.text)}>{block.text}</h2>;
+            if (block.type === 'list') return <ul>{block.items.map((item) => <li>{item}</li>)}</ul>;
+            if (block.type === 'quote') return <blockquote class="prose__quote"><p>{block.text}</p></blockquote>;
+            return <Photo name={block.photo} sizes="(min-width: 64rem) 680px, 100vw" caption />;
+          })
+        }
+
+        <p class="prose__note">
+          Practical details in this article were accurate to the best of our knowledge when written. Park rules, fees and
+          transport change; check locally before you travel.
+        </p>
+      </div>
+
+      {
+        places.length > 0 && (
+          <aside class="places" aria-labelledby="places-title">
+            <h2 id="places-title" class="places__title">Places in this story</h2>
+            <ul role="list">
+              {places.map((p) => (
+                <li>
+                  <a href={`/destinations/${p.slug}`} class="places__link">
+                    <span class="places__name">{p.name}</span>
+                    <span class="places__coords">{formatCoords(p.coords)}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )
+      }
+    </div>
+  </article>
+
+  <nav class="pager container" aria-label="More articles">
+    {
+      older ? (
+        <a class="pager__link" href={`/journal/${older.slug}`}>
+          <span class="pager__dir">Previous article</span>
+          <span class="pager__title display">{older.title}</span>
+        </a>
+      ) : <span />
+    }
+    {
+      newer && (
+        <a class="pager__link pager__link--next" href={`/journal/${newer.slug}`}>
+          <span class="pager__dir">Next article</span>
+          <span class="pager__title display">{newer.title}</span>
+        </a>
+      )
+    }
+  </nav>
+
+  <section class="related section surface-alt" aria-labelledby="related-title">
+    <div class="container">
+      <div class="related__head">
+        <h2 id="related-title" class="display h-sub">Keep <em>reading</em></h2>
+        <a class="link" href="/journal">All articles <span class="link__mark" aria-hidden="true"></span></a>
+      </div>
+      <div class="related__grid">
+        {related.map((r) => <ArticleCard article={r} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" morph />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Reading progress: a thin clay line driven by page scroll, no JavaScript. Hidden where unsupported. */
+  .progress {
+    display: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progress {
+        display: block;
+        position: fixed;
+        top: var(--nav-height);
+        left: 0;
+        right: 0;
+        z-index: 49;
+        height: 2px;
+        background: var(--clay);
+        transform-origin: 0 50%;
+        animation: read-progress linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+
+  @keyframes read-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .article__head {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: calc(var(--nav-height) + var(--section-space-tight));
+    padding-bottom: 2.5rem;
+    max-width: calc(58rem + 2 * var(--gutter));
+  }
+
+  .article__crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--border-strong);
+  }
+
+  .article__crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: var(--text-accent-strong);
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  }
+
+  .article__title {
+    font-size: var(--step-5);
+    line-height: 1.08;
+  }
+
+  .article__dek {
+    font-size: var(--step-1);
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 36em;
+  }
+
+  .article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  .article__layout {
+    display: grid;
+    gap: 2.5rem;
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    padding-bottom: var(--section-space-tight);
+  }
+
+  /* Table of contents */
+  .toc {
+    display: none;
+  }
+
+  .toc__title {
+    margin-bottom: 0.75rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .toc ol {
+    display: grid;
+    border-left: 1px solid var(--border-strong);
+  }
+
+  .toc a {
+    display: block;
+    padding: 0.45rem 0 0.45rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    text-decoration: none;
+    color: var(--text-secondary);
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+
+  .toc a:hover {
+    color: var(--text-primary);
+  }
+
+  /* Prose */
+  .prose {
+    max-width: 42rem;
+    font-size: 1.125rem;
+    line-height: 1.75;
+    color: var(--charcoal);
+  }
+
+  .prose > * + * {
+    margin-top: 1.4em;
+  }
+
+  .prose h2 {
+    margin-top: 2.2em;
+    font-size: var(--step-3);
+    line-height: 1.2;
+    color: var(--text-primary);
+    scroll-margin-top: calc(var(--nav-height) + 1.5rem);
+  }
+
+  .prose h2 + * {
+    margin-top: 0.8em;
+  }
+
+  /* Drop cap opens the story. */
+  .prose__lead::first-letter {
+    float: left;
+    margin: 0.08em 0.12em 0 0;
+    font-family: var(--font-display);
+    font-size: 4.1em;
+    line-height: 0.8;
+    color: var(--text-accent-strong);
+  }
+
+  .prose ul {
+    padding-left: 0;
+    list-style: none;
+    display: grid;
+    gap: 0.6em;
+  }
+
+  .prose ul li {
+    position: relative;
+    padding-left: 1.6em;
+  }
+
+  .prose ul li::before {
+    content: '';
+    position: absolute;
+    left: 0.15em;
+    top: 0.72em;
+    width: 0.45em;
+    height: 0.45em;
+    border: 1.5px solid var(--clay);
+    border-radius: 50%;
+  }
+
+  .prose__quote {
+    margin: 2em 0;
+    padding: 1.5em 0;
+    border-block: 1px solid var(--border-strong);
+  }
+
+  .prose__quote p {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: var(--step-3);
+    line-height: 1.3;
+    color: var(--text-primary);
+  }
+
+  .prose__note {
+    margin-top: 3em !important;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    font-size: var(--step--1);
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  /* Places */
+  .places__title {
+    margin-bottom: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .places ul {
+    display: grid;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .places__link {
+    display: grid;
+    gap: 0.1rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--border-strong);
+    text-decoration: none;
+  }
+
+  .places__name {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+
+  .places__link:hover .places__name {
+    color: var(--text-accent-strong);
+  }
+
+  .places__coords {
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+
+  /* Pager */
+  .pager {
+    display: grid;
+    gap: 1rem;
+    padding-bottom: var(--section-space-tight);
+  }
+
+  .pager__link {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1.5rem;
+    border: 1px solid var(--border);
+    text-decoration: none;
+    transition: border-color var(--dur-hover) var(--ease-out), background-color var(--dur-hover) var(--ease-out);
+  }
+
+  .pager__link:hover {
+    border-color: var(--forest);
+    background: var(--surface-card);
+  }
+
+  .pager__link--next {
+    text-align: right;
+  }
+
+  .pager__dir {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-accent-strong);
+  }
+
+  .pager__title {
+    font-size: var(--step-2);
+    line-height: 1.25;
+  }
+
+  /* Related */
+  .related__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .related__grid {
+    display: grid;
+    gap: 3rem var(--column-gap);
+  }
+
+  @media (min-width: 48rem) {
+    .pager {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .related__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .article__layout {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) minmax(0, 2fr);
+      column-gap: clamp(2rem, 4vw, 4rem);
+      align-items: start;
+    }
+
+    .toc,
+    .places {
+      position: sticky;
+      top: calc(var(--nav-height) + 2rem);
+    }
+
+    .toc {
+      display: block;
+    }
+  }
+</style>

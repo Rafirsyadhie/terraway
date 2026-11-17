@@ -282,6 +282,69 @@ if (want('destination')) {
   })
 }
 
+if (want('journal')) {
+  const card = '#archive [data-filter-item]'
+  await check('journal: all 8 articles, each with a reading time', async () => {
+    await go('/journal')
+    const n = await visibleCount(card)
+    const times = await page.$$eval(`${card} .article-card__meta`, (m) => m.map((x) => /\d+ min read/.test(x.textContent)))
+    assert(n === 8 && times.every(Boolean), `visible ${n}`)
+  })
+  await check('journal: category chip Travel Tips shows two articles', async () => {
+    await page.click('#archive label.chip:has(input[name=category][value=travel-tips])')
+    await page.waitForTimeout(200)
+    assert((await visibleCount(card)) === 2, `visible ${await visibleCount(card)}`)
+    assert(page.url().includes('category=travel-tips'), 'url not updated')
+  })
+  await check('journal: search "nutmeg" finds the Banda article', async () => {
+    await page.click('#archive [data-filter-reset]')
+    await page.fill('#journal-q', 'nutmeg')
+    await page.waitForTimeout(400)
+    const t = await page.$$eval(card, (els) => els.filter((e) => !e.hidden).map((e) => e.querySelector('h3').textContent))
+    assert(t.length === 1 && /Banda/.test(t[0]), t.join(','))
+  })
+  await check('journal: nonsense search shows the empty state, which resets', async () => {
+    await page.fill('#journal-q', 'zzzz')
+    await page.waitForTimeout(400)
+    assert(await page.isVisible('#archive [data-filter-empty]'), 'no empty state')
+    await page.click('#archive [data-filter-clear]')
+    await page.waitForTimeout(200)
+    assert((await visibleCount(card)) === 8, 'not reset')
+  })
+  await check('journal: view-transition names are unique on listing and article pages', async () => {
+    for (const path of ['/', '/journal', '/journal/three-nights-on-a-klotok']) {
+      await go(path)
+      const names = await page.$$eval('[style*="view-transition-name"]', (els) => els.map((e) => e.style.viewTransitionName))
+      assert(new Set(names).size === names.length, `duplicate on ${path}: ${names}`)
+    }
+  })
+  await check('article: contents links jump to their headings', async () => {
+    await go('/journal/when-to-go-indonesia-by-season')
+    const links = await page.$$eval('.toc a', (as) => as.map((a) => a.getAttribute('href')))
+    for (const h of links) assert(await page.$(h), `missing ${h}`)
+    await page.click('.toc a >> nth=1')
+    await page.waitForTimeout(900)
+    assert(page.url().endsWith(links[1]), page.url())
+    return `${links.length} headings`
+  })
+  await check('article: breadcrumb category link pre-filters the journal', async () => {
+    await go('/journal/guest-at-a-toraja-funeral')
+    await page.click('.article__crumbs a >> nth=1')
+    await page.waitForLoadState('domcontentloaded')
+    await page.waitForTimeout(400)
+    assert((await visibleCount('#archive [data-filter-item]')) === 2, 'not filtered to culture')
+  })
+  await check('article: previous / next and related links resolve', async () => {
+    await go('/journal/banda-nutmeg-and-manhattan')
+    const hrefs = await page.$$eval('.pager a, .related a.article-card__link, .places a', (as) => as.map((a) => a.getAttribute('href')))
+    for (const h of hrefs) {
+      const res = await page.request.get(base + h)
+      assert(res.status() === 200, `${h} -> ${res.status()}`)
+    }
+    return `${hrefs.length} links`
+  })
+}
+
 await check('no page errors during the run', async () => {
   assert(errors.length === 0, errors.join(' | '))
 })

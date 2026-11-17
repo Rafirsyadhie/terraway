@@ -1,5 +1,282 @@
 ---
-import PendingPage from '../../components/common/PendingPage.astro';
+import ClosingCta from '../../components/common/ClosingCta.astro';
+import FilterChips from '../../components/common/FilterChips.astro';
+import Photo from '../../components/common/Photo.astro';
+import ArticleCard from '../../components/journal/ArticleCard.astro';
+import { articleCategories, articleCategoryName, articles, formatDate, readingTime } from '../../data/articles';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const sorted = [...articles].sort((a, b) => b.date.localeCompare(a.date));
+const featured = sorted.find((a) => a.featured) ?? sorted[0];
 ---
 
-<PendingPage title="Journal" phase={4} summary="Field notes, guides and stories from the places we travel." />
+<BaseLayout
+  title="Journal"
+  description="Field notes, travel guides and stories from TERRAWAY: seasons, culture, adventure and practical advice for travelling Indonesia's less familiar places."
+  ogPhoto={featured.hero}
+>
+  <header class="masthead container">
+    <p class="masthead__kicker">The TERRAWAY Journal</p>
+    <h1 class="display masthead__title">Field notes from the <em>archipelago</em></h1>
+    <p class="lede">
+      Guides, stories and practical advice from the places we travel, written to help you go further and travel
+      better. {articles.length} articles across {articleCategories.length} subjects.
+    </p>
+  </header>
+
+  <section class="lead-story container" aria-labelledby="lead-title">
+    <a class="lead-story__link" href={`/journal/${featured.slug}`} aria-labelledby="lead-title">
+      <Photo name={featured.hero} sizes="(min-width: 64rem) 60vw, 100vw" ratio={16 / 10} priority zoom class="lead-story__photo" transitionName={`article-${featured.slug}`} />
+      <div class="lead-story__text">
+        <p class="lead-story__meta">
+          <span class="lead-story__flag">Featured</span>
+          <span>{articleCategoryName(featured.category)}</span>
+          <span>{readingTime(featured)} min read</span>
+        </p>
+        <h2 id="lead-title" class="display lead-story__title">{featured.title}</h2>
+        <p class="lead-story__dek">{featured.dek}</p>
+        <p class="lead-story__date"><time datetime={featured.date}>{formatDate(featured.date)}</time></p>
+        <span class="link lead-story__cta" aria-hidden="true">Read More <span class="link__mark"></span></span>
+      </div>
+    </a>
+  </section>
+
+  <section class="archive section" id="archive" aria-labelledby="archive-title" data-filter-root data-noun="article">
+    <div class="container">
+      <div class="archive__head">
+        <h2 id="archive-title" class="display h-sub">All <em>articles</em></h2>
+      </div>
+
+      <form class="archive__filters" data-filter-form role="search" aria-label="Filter articles">
+        <div class="archive__search">
+          <label for="journal-q" class="archive__label">Search the journal</label>
+          <input id="journal-q" name="q" type="search" placeholder="Try “nutmeg”, “packing” or “funeral”" autocomplete="off" />
+        </div>
+        <FilterChips name="category" legend="Category" options={articleCategories} allLabel="All articles" />
+        <div class="archive__status">
+          <p class="archive__count" data-filter-count aria-live="polite" tabindex="-1">Showing all {articles.length} articles</p>
+          <button class="btn btn--ghost" type="button" data-filter-reset disabled>Clear filters</button>
+        </div>
+      </form>
+
+      <div class="archive__grid">
+        {
+          sorted.map((a, i) => (
+            <ArticleCard article={a} filterable index={i} morph={a !== featured} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" />
+          ))
+        }
+      </div>
+
+      <div class="archive__empty" data-filter-empty hidden>
+        <p class="display archive__empty-title">No articles match that search.</p>
+        <p>Try another word or category, or clear the filters to see everything in the journal.</p>
+        <button class="btn" type="button" data-filter-clear>Show all articles</button>
+      </div>
+    </div>
+  </section>
+
+  <ClosingCta
+    photo="rinjani-rim"
+    title="Read enough to <em>want to go</em>?"
+    text="The journal is where we write things down. If one of these places has stayed with you, tell us, and we will help you work out whether it is the right journey for you."
+    primary={{ href: '/contact', label: 'Get in Touch' }}
+    secondary={{ href: '/journeys', label: 'Explore Journeys' }}
+  />
+</BaseLayout>
+
+<script>
+  import { initFilters } from '../../scripts/filter-list';
+  const root = document.querySelector<HTMLElement>('#archive[data-filter-root]');
+  if (root) initFilters(root);
+</script>
+
+<style>
+  .masthead {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: calc(var(--nav-height) + var(--section-space-tight));
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border-strong);
+    margin-bottom: 2.5rem;
+  }
+
+  .masthead__kicker {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-accent-strong);
+  }
+
+  .masthead__title {
+    font-size: var(--step-hero);
+    max-width: 13em;
+  }
+
+  /* Lead story */
+  .lead-story__link {
+    display: grid;
+    gap: 2rem;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .lead-story__link:focus-visible {
+    outline-offset: 8px;
+  }
+
+  .lead-story__text {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+
+  .lead-story__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  .lead-story__flag {
+    padding: 0.2rem 0.55rem;
+    background: var(--forest);
+    color: var(--ivory);
+    font-weight: 600;
+  }
+
+  .lead-story__title {
+    font-size: var(--step-5);
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+
+  .lead-story__link:hover .lead-story__title {
+    color: var(--text-accent-strong);
+  }
+
+  .lead-story__dek {
+    font-size: var(--step-1);
+    line-height: 1.55;
+    color: var(--text-secondary);
+    max-width: 32em;
+  }
+
+  .lead-story__date {
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  /* Archive */
+  .archive__head {
+    margin-bottom: 2rem;
+  }
+
+  :global(html:not(.js)) .archive__filters {
+    display: none;
+  }
+
+  .archive__filters {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+  }
+
+  .archive__label {
+    display: block;
+    margin-bottom: 0.6rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .archive__search input {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    background: var(--ivory);
+    font-size: 1rem;
+  }
+
+  .archive__search input::placeholder {
+    color: var(--text-secondary);
+  }
+
+  .archive__search input:hover {
+    border-color: var(--forest);
+  }
+
+  .archive__search input:focus-visible {
+    outline: 2px solid var(--clay);
+    outline-offset: 1px;
+  }
+
+  .archive__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .archive__count {
+    font-weight: 600;
+  }
+
+  .archive__count:focus {
+    outline: none;
+  }
+
+  .archive__status button:disabled {
+    opacity: 0.45;
+  }
+
+  .archive__grid {
+    display: grid;
+    gap: 3.5rem var(--column-gap);
+    align-items: start;
+  }
+
+  .archive__empty {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    max-width: 36rem;
+    padding-block: 2rem;
+    color: var(--text-secondary);
+  }
+
+  .archive__empty-title {
+    font-size: var(--step-3);
+    color: var(--text-primary);
+  }
+
+  @media (min-width: 48rem) {
+    .archive__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .lead-story__link {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(3rem, 5vw, 5rem);
+    }
+
+    .archive__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .archive__grid > :global([data-slot='1']),
+    .archive__grid > :global([data-slot='4']),
+    .archive__grid > :global([data-slot='7']) {
+      margin-top: 3.5rem;
+    }
+  }
+</style>

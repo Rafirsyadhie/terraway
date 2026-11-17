@@ -1,5 +1,321 @@
 ---
-import PendingPage from '../../components/common/PendingPage.astro';
+import Chapter from '../../components/common/Chapter.astro';
+import ClosingCta from '../../components/common/ClosingCta.astro';
+import FilterChips from '../../components/common/FilterChips.astro';
+import FilterSelect from '../../components/common/FilterSelect.astro';
+import PageHero from '../../components/common/PageHero.astro';
+import Photo from '../../components/common/Photo.astro';
+import JourneyCard from '../../components/journeys/JourneyCard.astro';
+import { destinations, getDestination } from '../../data/destinations';
+import { experiences, getExperience } from '../../data/experiences';
+import { budgetBands, durationBands, formatPrice, journeys } from '../../data/journeys';
+import { difficulties, difficultyName } from '../../data/taxonomy';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const featured = journeys.find((j) => j.slug === 'karst-lagoons-raja-ampat')!;
+const featuredPlace = getDestination(featured.destinations[0])!;
+const destinationOptions = destinations
+  .filter((d) => journeys.some((j) => j.destinations.includes(d.slug)))
+  .map((d) => ({ slug: d.slug, name: d.name }));
+const experienceOptions = experiences.map((x) => ({ slug: x.slug, name: x.name }));
 ---
 
-<PendingPage title="Journeys" phase={3} summary="Curated routes with day-by-day itineraries, maps and illustrative pricing." />
+<BaseLayout
+  title="Journeys"
+  description="Ten curated journeys across Indonesia with day-by-day itineraries, route maps and illustrative prices. Search and filter by destination, duration, budget, difficulty and experience."
+  navTone="overlay"
+  ogPhoto="phinisi-sunset"
+>
+  <PageHero
+    kicker="Journeys"
+    title="Every route, walked <em>first</em>"
+    lede="Ten journeys across Indonesia, each one travelled by our team and local partners before anyone else. Compare them by length, pace and price, then open one to see every day of it."
+    photo="phinisi-sunset"
+  />
+
+  <section class="j-intro section--tight" aria-label="About these journeys">
+    <div class="container j-intro__inner">
+      <p class="display j-intro__statement" data-reveal>Journeys start with a conversation, <em>not a checkout</em>.</p>
+      <div class="body-copy" data-reveal style="--reveal-delay: 80ms">
+        <p>
+          Each journey is a tested starting point. Dates, pace and accommodation are adjusted to you once we talk. Prices
+          shown are illustrative examples for this demonstration site, per person on a twin-share basis, and are not
+          offers.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="j-feature section--tight" aria-labelledby="j-feature-title">
+    <div class="container j-feature__layout">
+      <Photo name={featured.hero} sizes="(min-width: 64rem) 58vw, 100vw" ratio={16 / 10} caption class="j-feature__photo" />
+      <div class="j-feature__text" data-reveal>
+        <Chapter no={1} label="Featured journey" />
+        <h2 id="j-feature-title" class="display h-section">{featured.title}</h2>
+        <p class="lede">{featured.summary}</p>
+        <dl class="j-feature__facts">
+          <div><dt>Destination</dt><dd>{featuredPlace.name}</dd></div>
+          <div><dt>Duration</dt><dd>{featured.days} days</dd></div>
+          <div><dt>Difficulty</dt><dd>{difficultyName(featured.difficulty)}</dd></div>
+          <div><dt>From</dt><dd>{formatPrice(featured.priceFrom)} <span class="j-note">illustrative</span></dd></div>
+          <div><dt>Experience</dt><dd>{getExperience(featured.experience).name}</dd></div>
+          <div><dt>Best season</dt><dd>{featured.season}</dd></div>
+        </dl>
+        <a class="btn" href={`/journeys/${featured.slug}`}>Explore Journey<span class="visually-hidden">: {featured.title}</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="j-list section" id="all-journeys" aria-labelledby="j-list-title" data-filter-root data-noun="journey">
+    <div class="container">
+      <div class="j-list__head">
+        <Chapter no={2} label="All journeys" />
+        <h2 id="j-list-title" class="display h-sub">Find the <em>right</em> one</h2>
+      </div>
+
+      <form class="j-filters" data-filter-form role="search" aria-label="Filter journeys">
+        <div class="j-filters__search">
+          <label for="journey-q" class="j-filters__label">Search journeys</label>
+          <input id="journey-q" name="q" type="search" placeholder="Try “orangutan”, “trek” or “Flores”" autocomplete="off" />
+        </div>
+        <div class="j-filters__selects">
+          <FilterSelect id="f-destination" name="destination" label="Destination" options={destinationOptions} allLabel="All destinations" />
+          <FilterSelect id="f-experience" name="experience" label="Experience" options={experienceOptions} allLabel="All experiences" />
+        </div>
+        <div class="j-filters__chips">
+          <FilterChips name="duration" legend="Duration" options={durationBands} allLabel="Any length" />
+          <FilterChips name="budget" legend="Budget (illustrative)" options={budgetBands} allLabel="Any budget" />
+          <FilterChips name="difficulty" legend="Difficulty" options={difficulties} allLabel="Any level" />
+        </div>
+        <div class="j-filters__status">
+          <p class="j-filters__count" data-filter-count aria-live="polite" tabindex="-1">Showing all {journeys.length} journeys</p>
+          <button class="btn btn--ghost" type="button" data-filter-reset disabled>Clear filters</button>
+        </div>
+      </form>
+
+      <div class="j-grid">
+        {
+          journeys.map((j, i) => (
+            <JourneyCard journey={j} filterable index={i} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" shape="standard" />
+          ))
+        }
+      </div>
+
+      <div class="j-empty" data-filter-empty hidden>
+        <p class="display j-empty__title">No journey matches all of those.</p>
+        <p>Try widening the budget or length, or clear the filters. Many journeys can also be shortened, lengthened or combined: ask us.</p>
+        <div class="j-empty__actions">
+          <button class="btn" type="button" data-filter-clear>Show all journeys</button>
+          <a class="link" href="/contact">Get in Touch <span class="link__mark" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ClosingCta
+    photo="flores-kelimutu"
+    title="Plan something <em>of your own</em>"
+    text="Join two journeys together, slow one down, or start from a place that is not listed here. Tell us what you have in mind and we will shape a route around it."
+    primary={{ href: '/contact', label: 'Get in Touch' }}
+    secondary={{ href: '/destinations', label: 'Discover Destinations' }}
+  />
+</BaseLayout>
+
+<script>
+  import { initFilters } from '../../scripts/filter-list';
+  const root = document.querySelector<HTMLElement>('#all-journeys[data-filter-root]');
+  if (root) initFilters(root);
+</script>
+
+<style>
+  .j-intro__inner {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .j-intro__statement {
+    font-size: var(--step-3);
+    line-height: 1.25;
+    max-width: 18em;
+  }
+
+  .j-feature__layout {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .j-feature__text {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  .j-feature__facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    width: 100%;
+    padding-block: 1.25rem;
+    border-block: 1px solid var(--border);
+    font-size: var(--step--1);
+  }
+
+  .j-feature__facts dt {
+    color: var(--text-secondary);
+  }
+
+  .j-feature__facts dd {
+    font-weight: 600;
+  }
+
+  .j-note {
+    font-weight: 400;
+    color: var(--text-secondary);
+  }
+
+  .j-list__head {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  :global(html:not(.js)) .j-filters {
+    display: none;
+  }
+
+  .j-filters {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+  }
+
+  .j-filters__label {
+    display: block;
+    margin-bottom: 0.6rem;
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .j-filters__search input {
+    width: 100%;
+    min-height: 3.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    background: var(--ivory);
+    font-size: 1rem;
+  }
+
+  .j-filters__search input::placeholder {
+    color: var(--text-secondary);
+  }
+
+  .j-filters__search input:hover {
+    border-color: var(--forest);
+  }
+
+  .j-filters__search input:focus-visible {
+    outline: 2px solid var(--clay);
+    outline-offset: 1px;
+  }
+
+  .j-filters__selects,
+  .j-filters__chips {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .j-filters__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .j-filters__count {
+    font-weight: 600;
+  }
+
+  .j-filters__count:focus {
+    outline: none;
+  }
+
+  .j-filters__status button:disabled {
+    opacity: 0.45;
+  }
+
+  .j-grid {
+    display: grid;
+    gap: 3.5rem var(--column-gap);
+    align-items: start;
+  }
+
+  .j-empty {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    max-width: 38rem;
+    padding-block: 2rem;
+    color: var(--text-secondary);
+  }
+
+  .j-empty__title {
+    font-size: var(--step-3);
+    color: var(--text-primary);
+  }
+
+  .j-empty__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+
+  @media (min-width: 48rem) {
+    .j-filters__selects {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .j-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .j-intro__inner {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .j-feature__layout {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(3rem, 5vw, 5rem);
+    }
+
+    .j-filters__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem 3rem;
+    }
+
+    .j-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Middle column steps down, following visible order after filtering. */
+    .j-grid > :global([data-slot='1']),
+    .j-grid > :global([data-slot='4']),
+    .j-grid > :global([data-slot='7']) {
+      margin-top: 3.5rem;
+    }
+  }
+</style>

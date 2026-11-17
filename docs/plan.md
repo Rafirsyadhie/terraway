@@ -29,7 +29,7 @@ places, in an organic-editorial travel-magazine language, dial **ENERGY 3 / RHYT
 | Astro 7, static output | Multi-page routes with zero JS by default fit "static-first, lightweight"; islands only where needed. |
 | Vanilla TS scripts, no UI framework | Filters, drawer, itinerary and lightbox are small; a framework would add weight without benefit. |
 | Native cross-document view transitions (CSS only) | Subtle page transitions with no router JS; browsers without support simply navigate normally. |
-| Leaflet + CARTO Voyager tiles (OSM data) | Interactive markers and routes with no API key; attribution shown on every map. |
+| Leaflet + OpenStreetMap standard tiles | Interactive markers and routes with no API key (CARTO now watermarks keyless tiles); attribution on every map. |
 | Self-hosted Playfair Display + DM Sans (Fontsource) | Brief's typefaces; self-hosting avoids a third-party request on the critical path. |
 | Unsplash photos hotlinked with credits | Unsplash License permits it; imgix params give AVIF/WebP and exact responsive sizes. |
 | Captions only name verified places | The brief forbids misrepresenting locations; unverified shots get descriptive captions. |

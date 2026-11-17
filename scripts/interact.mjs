@@ -154,6 +154,134 @@ if (want('contact')) {
   })
 }
 
+if (want('journeys')) {
+  const card = '#all-journeys [data-filter-item]'
+  const titles = () => page.$$eval(card, (els) => els.filter((e) => !e.hidden).map((e) => e.querySelector('h3').textContent.trim()))
+  await check('journeys: all 10 listed', async () => {
+    await go('/journeys')
+    assert((await visibleCount(card)) === 10, `visible ${await visibleCount(card)}`)
+  })
+  await check('journeys: destination select narrows to Komodo journeys', async () => {
+    await page.selectOption('#f-destination', 'komodo')
+    await page.waitForTimeout(200)
+    const t = await titles()
+    assert(t.length === 2 && t.every((x) => /Komodo|Flores/.test(x)), t.join(','))
+    return t.join(', ')
+  })
+  await check('journeys: adding difficulty Easy leaves an empty state', async () => {
+    await page.click('#all-journeys label.chip:has(input[name=difficulty][value=easy])')
+    await page.waitForTimeout(200)
+    assert((await visibleCount(card)) === 0, 'still visible')
+    assert(await page.isVisible('#all-journeys [data-filter-empty]'), 'no empty state')
+  })
+  await check('journeys: duration "Up to 4 days" + budget "Under 10 million"', async () => {
+    await page.click('#all-journeys [data-filter-clear]')
+    await page.click('#all-journeys label.chip:has(input[name=duration][value=short])')
+    await page.click('#all-journeys label.chip:has(input[name=budget][value=under-10])')
+    await page.waitForTimeout(200)
+    const t = await titles()
+    assert(t.length === 3, t.join(','))
+    return t.join(', ')
+  })
+  await check('journeys: search "orangutan" finds both forest journeys', async () => {
+    await page.click('#all-journeys [data-filter-reset]')
+    await page.fill('#journey-q', 'orangutan')
+    await page.waitForTimeout(400)
+    const t = await titles()
+    assert(t.length === 2, t.join(','))
+    return t.join(', ')
+  })
+  await check('journeys: ?experience=culture-heritage deep link (from Experiences page)', async () => {
+    await go('/journeys?experience=culture-heritage')
+    const t = await titles()
+    assert(t.length === 3 && (await page.inputValue('#f-experience')) === 'culture-heritage', t.join(','))
+    return t.join(', ')
+  })
+}
+
+if (want('journey')) {
+  await check('journey detail: map loads with a marker per stop, route line and tiles', async () => {
+    await go('/journeys/flores-overland')
+    await page.locator('#route').scrollIntoViewIfNeeded()
+    await page.waitForSelector('#route .leaflet-marker-icon', { timeout: 15000 })
+    await page.waitForTimeout(1500)
+    const markers = await page.$$eval('#route .leaflet-marker-icon', (m) => m.length)
+    const stops = await page.$$eval('#route [data-stop]', (s) => s.length)
+    const line = await page.$$eval('#route path.leaflet-interactive', (p) => p.length)
+    const tiles = await page.$$eval('#route .leaflet-tile-loaded', (t) => t.length)
+    const attribution = await page.textContent('#route .leaflet-control-attribution')
+    assert(markers === stops && stops === 10, `markers ${markers} stops ${stops}`)
+    assert(line >= 1, 'no route line')
+    assert(tiles > 0, 'no tiles loaded')
+    assert(/OpenStreetMap/.test(attribution), 'missing attribution')
+    return `${markers} markers, ${tiles} tiles`
+  })
+  await check('journey detail: stop button opens that stop’s popup', async () => {
+    await page.click('#route [data-stop="4"]')
+    await page.waitForTimeout(1200)
+    const popup = await page.textContent('#route .leaflet-popup-content')
+    assert(/Wae Rebo/.test(popup), popup)
+  })
+  await check('journey detail: itinerary expand all / collapse all', async () => {
+    const open = () => page.$$eval('#itinerary details', (d) => d.filter((x) => x.open).length)
+    assert((await open()) === 1, 'first day should start open')
+    await page.click('[data-itin-toggle]')
+    assert((await open()) === 7, `open ${await open()}`)
+    assert((await page.textContent('[data-itin-toggle]')).includes('Collapse'), 'label not updated')
+    await page.click('[data-itin-toggle]')
+    assert((await open()) === 0, 'did not collapse')
+  })
+  await check('journey detail: a single day toggles on click', async () => {
+    await page.click('#itinerary details >> nth=2 >> summary')
+    assert(await page.$eval('#itinerary details:nth-of-type(1)', () => true), 'x')
+    const third = await page.$$eval('#itinerary details', (d) => d[2].open)
+    assert(third, 'day 3 did not open')
+  })
+  await check('gallery: lightbox opens, moves with arrows and buttons, closes on Escape', async () => {
+    await page.locator('#gallery').scrollIntoViewIfNeeded()
+    await page.click('#gallery .gallery__open >> nth=0')
+    await page.waitForTimeout(400)
+    assert(await page.$eval('#gallery dialog', (d) => d.open), 'not open')
+    const c1 = await page.textContent('#gallery [data-lb-count]')
+    await page.keyboard.press('ArrowRight')
+    const c2 = await page.textContent('#gallery [data-lb-count]')
+    await page.click('#gallery [data-lb-prev]')
+    const c3 = await page.textContent('#gallery [data-lb-count]')
+    await page.waitForFunction(() => document.querySelector('#gallery [data-lb-img]').complete, null, { timeout: 15000 })
+    const loaded = await page.$eval('#gallery [data-lb-img]', (i) => i.naturalWidth > 0)
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(400)
+    const closed = await page.$eval('#gallery dialog', (d) => !d.open)
+    const focusBack = await page.evaluate(() => document.activeElement?.classList.contains('gallery__open'))
+    assert(c1.startsWith('1 /') && c2.startsWith('2 /') && c3.startsWith('1 /'), `${c1} ${c2} ${c3}`)
+    assert(loaded && closed && focusBack, `loaded ${loaded} closed ${closed} focus ${focusBack}`)
+    return `${c1} -> ${c2} -> ${c3}`
+  })
+  await check('journey detail: no booking language anywhere', async () => {
+    const text = (await page.textContent('main')).toLowerCase()
+    assert(!/book now|book this|reserve|checkout|add to cart/.test(text), 'booking wording found')
+  })
+}
+
+if (want('destination')) {
+  await check('destination detail: location map shows destination and neighbours', async () => {
+    await go('/destinations/wakatobi')
+    await page.locator('[data-route-map]').scrollIntoViewIfNeeded()
+    await page.waitForSelector('[data-route-map] .leaflet-marker-icon', { timeout: 15000 })
+    const markers = await page.$$eval('[data-route-map] .leaflet-marker-icon', (m) => m.length)
+    assert(markers === 4, `markers ${markers}`)
+  })
+  await check('destination detail: empty journeys state for Wakatobi links to contact', async () => {
+    const t = await page.textContent('#journeys')
+    assert(/No set journey here yet/.test(t), 'no empty state')
+  })
+  await check('destination detail: Komodo lists its two journeys', async () => {
+    await go('/destinations/komodo')
+    const n = await page.$$eval('#journeys .journey-card', (c) => c.length)
+    assert(n === 2, `journeys ${n}`)
+  })
+}
+
 await check('no page errors during the run', async () => {
   assert(errors.length === 0, errors.join(' | '))
 })

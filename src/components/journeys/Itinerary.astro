@@ -1,0 +1,227 @@
+---
+/**
+ * Day-by-day itinerary as native disclosure widgets (<details>), strung along the dashed route spine.
+ * The first day starts open; "Expand all" toggles every day and keeps its own label in sync.
+ */
+import type { Day } from '../../data/itineraries';
+
+interface Props {
+  days: Day[];
+}
+
+const { days } = Astro.props;
+---
+
+<div class="itin" data-itinerary>
+  <div class="itin__tools">
+    <p class="itin__count">{days.length} days</p>
+    <button class="link itin__toggle" type="button" data-itin-toggle aria-pressed="false">Expand all days</button>
+  </div>
+  <ol class="itin__list" role="list">
+    {
+      days.map((d, i) => (
+        <li class="itin__day">
+          <span class="itin__marker" aria-hidden="true" />
+          <details class="itin__details" open={i === 0}>
+            <summary class="itin__summary">
+              <span class="itin__num">Day {i + 1}</span>
+              <span class="itin__title display">{d.title}</span>
+              <span class="itin__place">{d.place}</span>
+              <span class="itin__chevron" aria-hidden="true" />
+            </summary>
+            <div class="itin__body">
+              <p>{d.text}</p>
+              <dl class="itin__facts">
+                {d.effort && (
+                  <div>
+                    <dt>Effort</dt>
+                    <dd>{d.effort}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>Meals</dt>
+                  <dd>{d.meals}</dd>
+                </div>
+                <div>
+                  <dt>Overnight</dt>
+                  <dd>{d.overnight}</dd>
+                </div>
+              </dl>
+            </div>
+          </details>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-itinerary]').forEach((root) => {
+    const toggle = root.querySelector<HTMLButtonElement>('[data-itin-toggle]');
+    const all = [...root.querySelectorAll<HTMLDetailsElement>('details')];
+    if (!toggle) return;
+    const sync = () => {
+      const allOpen = all.every((d) => d.open);
+      toggle.textContent = allOpen ? 'Collapse all days' : 'Expand all days';
+      toggle.setAttribute('aria-pressed', String(allOpen));
+    };
+    toggle.addEventListener('click', () => {
+      const open = !all.every((d) => d.open);
+      all.forEach((d) => (d.open = open));
+      sync();
+    });
+    all.forEach((d) => d.addEventListener('toggle', sync));
+    sync();
+  });
+</script>
+
+<style>
+  .itin__tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .itin__count {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .itin__toggle {
+    border: 0;
+    padding: 0;
+    background-color: transparent;
+    font-family: inherit;
+  }
+
+  .itin__list {
+    position: relative;
+    padding-left: 2.25rem;
+  }
+
+  .itin__list::before {
+    content: '';
+    position: absolute;
+    left: 0.45rem;
+    top: 2rem;
+    bottom: 2rem;
+    border-left: 1.5px dashed var(--clay);
+  }
+
+  .itin__day {
+    position: relative;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .itin__marker {
+    position: absolute;
+    left: -2.25rem;
+    top: 1.55rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--clay);
+    background: var(--surface-page);
+    transition: background-color var(--dur-hover) var(--ease-out);
+  }
+
+  .itin__day:has(details[open]) .itin__marker {
+    background: var(--clay);
+  }
+
+  .itin__summary {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.15rem 1rem;
+    padding: 1.1rem 0;
+    list-style: none;
+  }
+
+  .itin__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .itin__num {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-accent-strong);
+  }
+
+  .itin__title {
+    grid-column: 1;
+    font-size: var(--step-2);
+    line-height: 1.2;
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+
+  .itin__summary:hover .itin__title {
+    color: var(--text-accent-strong);
+  }
+
+  .itin__place {
+    grid-column: 1;
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  .itin__chevron {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg) translate(-2px, -2px);
+    transition: transform var(--dur-hover) var(--ease-out);
+  }
+
+  details[open] .itin__chevron {
+    transform: rotate(-135deg) translate(-2px, -2px);
+  }
+
+  .itin__body {
+    display: grid;
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+    color: var(--text-secondary);
+    max-width: 44em;
+  }
+
+  details[open] .itin__body {
+    animation: itin-open 320ms var(--ease-out);
+  }
+
+  @keyframes itin-open {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .itin__facts {
+    display: grid;
+    gap: 0.5rem 1.5rem;
+    font-size: var(--step--1);
+  }
+
+  .itin__facts dt {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  @media (min-width: 48rem) {
+    .itin__facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -79,14 +79,18 @@ for (const vp of vps) {
     await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {})
     await page.waitForTimeout(700)
     const m = await page.evaluate(() => {
-      const imgs = [...document.images]
+      // Leaflet tiles are sized by the map; the lightbox image is filled in on open. Neither ships in the HTML.
+      const imgs = [...document.images].filter((i) => !i.closest('.leaflet-container') && i.getAttribute('src'))
       return {
         overflowX: document.documentElement.scrollWidth - window.innerWidth,
+        // Map tiles legitimately extend past the viewport inside the clipped Leaflet container.
         wideEls: [...document.querySelectorAll('body *')]
+          .filter((el) => !el.closest('.leaflet-container'))
           .filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1 && getComputedStyle(el).position !== 'fixed')
           .slice(0, 4)
           .map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`),
-        brokenImages: imgs.filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.src.slice(0, 100)),
+        // The lightbox <img> has no src until it opens; only images that tried to load count.
+        brokenImages: imgs.filter((i) => i.getAttribute('src') && i.complete && i.naturalWidth === 0).map((i) => i.src.slice(0, 100)),
         imgsMissingDims: imgs.filter((i) => !i.getAttribute('width') || !i.getAttribute('height')).length,
         imgsMissingAlt: imgs.filter((i) => !i.hasAttribute('alt')).length,
         h1: document.querySelectorAll('h1').length,
@@ -97,7 +101,7 @@ for (const vp of vps) {
     await page.screenshot({ path: path.join(out, `${slug(route)}--${vp}.png`), fullPage: !!process.env.QA_FULL })
     report.pages.push({ route, vp, status, ...m, issues })
     const flag = m.overflowX > 0 || m.brokenImages.length || issues.length || m.h1 !== 1 || m.imgsMissingDims || m.imgsMissingAlt || m.landmarks.length
-    console.log(`${flag ? 'WARN' : 'ok  '} ${vp.padEnd(7)} ${route.padEnd(36)} ${status} h1=${m.h1} overflow=${m.overflowX}${m.wideEls.length ? ` wide=${m.wideEls.join(',')}` : ''}${m.brokenImages.length ? ` broken=${m.brokenImages.length}` : ''}${issues.length ? `\n      ${issues.join('\n      ')}` : ''}`)
+    console.log(`${flag ? 'WARN' : 'ok  '} ${vp.padEnd(7)} ${route.padEnd(36)} ${status} h1=${m.h1} overflow=${m.overflowX}${m.wideEls.length ? ` wide=${m.wideEls.join(',')}` : ''}${m.brokenImages.length ? ` broken=${m.brokenImages.length}` : ''}${m.imgsMissingDims ? ` noDims=${m.imgsMissingDims}` : ''}${m.imgsMissingAlt ? ` noAlt=${m.imgsMissingAlt}` : ''}${m.landmarks.length ? ` missing=${m.landmarks}` : ''}${issues.length ? `\n      ${issues.join('\n      ')}` : ''}`)
     await ctx.close()
   }
 }

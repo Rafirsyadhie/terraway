@@ -1,13 +1,505 @@
 ---
-// TODO(phase-3): replaced by the full destination detail page.
-import PendingPage from '../../components/common/PendingPage.astro';
-import { destinations, getDestination } from '../../data/destinations';
+import Chapter from '../../components/common/Chapter.astro';
+import ClosingCta from '../../components/common/ClosingCta.astro';
+import Gallery from '../../components/common/Gallery.astro';
+import PageHero from '../../components/common/PageHero.astro';
+import Photo from '../../components/common/Photo.astro';
+import RouteMap from '../../components/common/RouteMap.astro';
+import DestinationCard from '../../components/destinations/DestinationCard.astro';
+import JourneyCard from '../../components/journeys/JourneyCard.astro';
+import { destinations, getDestination, type Destination } from '../../data/destinations';
+import { getExperience } from '../../data/experiences';
+import { journeysFor } from '../../data/journeys';
+import { regionName } from '../../data/taxonomy';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export function getStaticPaths() {
-  return destinations.map((d) => ({ params: { slug: d.slug } }));
+  return destinations.map((d) => ({ params: { slug: d.slug }, props: { destination: d } }));
 }
 
-const d = getDestination(Astro.params.slug!)!;
+interface Props {
+  destination: Destination;
+}
+
+const { destination: d } = Astro.props;
+const related = d.related.map((s) => getDestination(s)!);
+const trips = journeysFor(d.slug);
+const xps = d.experiences.map(getExperience);
+const mapPoints = [
+  { name: d.name, coords: d.coords, note: d.anchor, primary: true },
+  ...related.map((r) => ({ name: r.name, coords: r.coords, note: regionName(r.region), href: `/destinations/${r.slug}` })),
+];
+const facts = [
+  { label: 'Best time', value: d.facts.bestTime },
+  { label: 'Getting there', value: d.facts.gettingThere },
+  { label: 'Time to allow', value: d.facts.time },
+  { label: 'Terrain and pace', value: d.facts.terrain },
+];
 ---
 
-<PendingPage title={d.name} phase={3} summary={d.summary} />
+<BaseLayout title={d.name} description={d.summary} navTone="overlay" ogPhoto={d.hero}>
+  <PageHero
+    kicker={`${regionName(d.region)} · ${d.area}`}
+    title={d.name}
+    lede={d.summary}
+    photo={d.hero}
+    place={d.anchor}
+    coords={d.coords}
+  />
+
+  <nav class="crumbs container" aria-label="Breadcrumb">
+    <ol role="list">
+      <li><a href="/destinations">Destinations</a></li>
+      <li><a href={`/destinations?region=${d.region}`}>{regionName(d.region)}</a></li>
+      <li aria-current="page">{d.name}</li>
+    </ol>
+  </nav>
+
+  <section class="overview section" aria-labelledby="overview-title">
+    <div class="container overview__layout">
+      <div class="overview__text">
+        <Chapter no={1} label="Overview" />
+        <h2 id="overview-title" class="visually-hidden">Overview</h2>
+        <p class="overview__lead display">{d.intro}</p>
+        <div class="body-copy">
+          {d.overview.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+      <aside class="facts" aria-label="Key facts">
+        <dl>
+          {
+            facts.map((f) => (
+              <div class="facts__row">
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <a class="btn" href="#journeys">See journeys here</a>
+      </aside>
+    </div>
+  </section>
+
+  <section class="why section surface-alt" aria-labelledby="why-title">
+    <div class="container why__layout">
+      <div class="why__head">
+        <Chapter no={2} label="Why explore" />
+        <h2 id="why-title" class="display h-section">Why <em>{d.name}</em></h2>
+      </div>
+      <ol class="why__list" role="list">
+        {
+          d.highlights.map((h, i) => (
+            <li class="why__item" data-reveal style={`--reveal-delay: ${i * 70}ms`}>
+              <span class="why__no" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="why__title display">{h.title}</h3>
+              <p>{h.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <Photo name={d.card} sizes="(min-width: 64rem) 26vw, 70vw" ratio={4 / 5} caption class="why__photo" />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="gallery-title">
+    <div class="container">
+      <div class="block-head">
+        <Chapter no={3} label="Gallery" />
+        <h2 id="gallery-title" class="display h-sub">Through the <em>lens</em></h2>
+        <p class="meta">Select a photograph to see it larger. Use the arrow keys to move between them.</p>
+      </div>
+      <Gallery photos={d.gallery} id={`${d.slug}-gallery`} label={`Photographs of ${d.name}`} />
+    </div>
+  </section>
+
+  <section class="xp-avail section--tight surface-alt" aria-labelledby="xp-title">
+    <div class="container">
+      <div class="block-head">
+        <Chapter no={4} label="Available experiences" />
+        <h2 id="xp-title" class="display h-sub">Ways to travel <em>here</em></h2>
+      </div>
+      <ul class="xp-avail__list" role="list">
+        {
+          xps.map((xp) => (
+            <li class="xp-avail__item">
+              <Photo name={xp.hero} sizes="120px" ratio={1} alt="" maxWidth={360} class="xp-avail__thumb" />
+              <div>
+                <h3 class="xp-avail__name display">
+                  <a href={`/experiences#${xp.slug}`}>{xp.name}</a>
+                </h3>
+                <p>{xp.line}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="journeys" aria-labelledby="journeys-title">
+    <div class="container">
+      <div class="block-head">
+        <Chapter no={5} label="Recommended journeys" />
+        <h2 id="journeys-title" class="display h-sub">Journeys to <em>{d.name}</em></h2>
+      </div>
+      {
+        trips.length > 0 ? (
+          <div class="trips">
+            {trips.map((j) => (
+              <JourneyCard journey={j} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" shape="standard" />
+            ))}
+          </div>
+        ) : (
+          <div class="trips-empty">
+            <p class="display trips-empty__title">No set journey here yet.</p>
+            <p>
+              We plan {d.name} individually, matched to the season and how you like to travel. Tell us your dates and we
+              will suggest a route.
+            </p>
+            <a class="btn" href="/contact">Get in Touch</a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="travel section surface-alt" aria-labelledby="travel-title">
+    <div class="container">
+      <div class="block-head">
+        <Chapter no={6} label="Travel information" />
+        <h2 id="travel-title" class="display h-sub">Before you <em>go</em></h2>
+      </div>
+      <div class="travel__layout">
+        <ul class="travel__notes" role="list">
+          {d.notes.map((n) => <li>{n}</li>)}
+        </ul>
+        <dl class="travel__facts">
+          {
+            facts.map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="travel__map">
+        <RouteMap id={`${d.slug}-map`} points={mapPoints} mode="points" title={`${d.name} and nearby destinations`} listLabel="On the map" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="related-title">
+    <div class="container">
+      <div class="block-head block-head--row">
+        <div>
+          <Chapter no={7} label="Related destinations" />
+          <h2 id="related-title" class="display h-sub">If you like <em>{d.name}</em></h2>
+        </div>
+        <a class="link" href="/destinations">All destinations <span class="link__mark" aria-hidden="true"></span></a>
+      </div>
+      <div class="related">
+        {related.map((r) => <DestinationCard destination={r} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" shape="tall" />)}
+      </div>
+    </div>
+  </section>
+
+  <ClosingCta
+    photo={d.gallery[1] ?? d.hero}
+    title={`Thinking about <em>${d.name}</em>?`}
+    text="Tell us when you would like to travel and how you like to explore. We will reply with honest advice on timing, logistics and which journey fits."
+    primary={{ href: '/contact', label: 'Get in Touch' }}
+    secondary={{ href: '/journeys', label: 'Explore Journeys' }}
+  />
+</BaseLayout>
+
+<style>
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--border);
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 0.75rem;
+    color: var(--border-strong);
+  }
+
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block: -0.75rem;
+    color: var(--text-primary);
+  }
+
+  .crumbs [aria-current] {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .block-head {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .block-head--row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .block-head--row > div {
+    display: grid;
+    gap: 1rem;
+  }
+
+  /* Overview */
+  .overview__layout {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .overview__text {
+    display: grid;
+    gap: 1.75rem;
+    align-content: start;
+  }
+
+  .overview__lead {
+    font-size: var(--step-3);
+    line-height: 1.3;
+    max-width: 24em;
+  }
+
+  .facts {
+    display: grid;
+    gap: 1.5rem;
+    align-content: start;
+    padding: 1.75rem;
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+  }
+
+  .facts__row {
+    display: grid;
+    gap: 0.2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .facts__row + .facts__row {
+    padding-top: 1rem;
+  }
+
+  .facts dt {
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-accent-strong);
+  }
+
+  /* Why */
+  .why__layout {
+    display: grid;
+    gap: 3rem;
+  }
+
+  .why__head {
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+
+  .why__list {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .why__item {
+    display: grid;
+    gap: 0.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .why__no {
+    font-family: var(--font-display);
+    font-style: italic;
+    color: var(--text-accent-strong);
+  }
+
+  .why__title {
+    font-size: var(--step-3);
+    line-height: 1.15;
+  }
+
+  .why__item p {
+    color: var(--text-secondary);
+    max-width: 32em;
+  }
+
+  .why__photo {
+    max-width: 22rem;
+  }
+
+  /* Experiences */
+  .xp-avail__list {
+    display: grid;
+    gap: 1.5rem var(--column-gap);
+  }
+
+  .xp-avail__item {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 1.25rem;
+    align-items: center;
+  }
+
+  .xp-avail__name {
+    font-size: var(--step-2);
+    margin-bottom: 0.25rem;
+  }
+
+  .xp-avail__name a {
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size var(--dur-hover) var(--ease-out);
+  }
+
+  .xp-avail__name a:hover {
+    background-size: 100% 1px;
+  }
+
+  .xp-avail__item p {
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  /* Journeys */
+  .trips,
+  .related {
+    display: grid;
+    gap: 3rem var(--column-gap);
+  }
+
+  .trips-empty {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+    max-width: 38rem;
+    padding: 2rem;
+    border: 1px dashed var(--border-strong);
+    color: var(--text-secondary);
+  }
+
+  .trips-empty__title {
+    font-size: var(--step-3);
+    color: var(--text-primary);
+  }
+
+  /* Travel */
+  .travel__layout {
+    display: grid;
+    gap: 2rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .travel__notes {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .travel__notes li {
+    position: relative;
+    padding-left: 1.5rem;
+    max-width: 40em;
+  }
+
+  .travel__notes li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.65em;
+    width: 0.5rem;
+    height: 0.5rem;
+    border: 1.5px solid var(--text-accent-strong);
+    border-radius: 50%;
+  }
+
+  .travel__facts {
+    display: grid;
+    gap: 1rem;
+    font-size: var(--step--1);
+  }
+
+  .travel__facts dt {
+    font-weight: 600;
+  }
+
+  .travel__facts dd {
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 48rem) {
+    .xp-avail__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .trips,
+    .related {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .overview__layout {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    .facts {
+      position: sticky;
+      top: calc(var(--nav-height) + 2rem);
+    }
+
+    .why__layout {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+
+    .why__photo {
+      margin-top: 6rem;
+    }
+
+    .xp-avail__list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .trips,
+    .related {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .related > :global(:nth-child(2)) {
+      margin-top: 4rem;
+    }
+
+    .travel__layout {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+  }
+</style>

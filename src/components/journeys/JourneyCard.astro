@@ -13,9 +13,11 @@ interface Props {
   class?: string;
   /** adds data attributes used by the journeys filter */
   filterable?: boolean;
+  /** position in a filterable grid; drives the layout pattern until the filter script takes over */
+  index?: number;
 }
 
-const { journey: j, sizes, headingLevel = 'h3', shape = 'standard', class: className, filterable = false } = Astro.props;
+const { journey: j, sizes, headingLevel = 'h3', shape = 'standard', class: className, filterable = false, index } = Astro.props;
 const Heading = headingLevel;
 const places = j.destinations.map((s) => getDestination(s)!.name);
 const ratios = { tall: 4 / 5, standard: 4 / 3, wide: 3 / 2 };
@@ -31,6 +33,7 @@ const searchText = [j.title, j.summary, j.mainExperience, ...places, getExperien
   data-f-difficulty={filterable ? j.difficulty : undefined}
   data-f-experience={filterable ? j.experience : undefined}
   data-search={filterable ? searchText : undefined}
+  data-slot={index}
 >
   <div class="journey-card__media">
     <Photo name={j.card} sizes={sizes} ratio={ratios[shape]} zoom />

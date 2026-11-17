@@ -1,0 +1,412 @@
+---
+/**
+ * Interactive Leaflet map on OpenStreetMap standard tiles, no API key.
+ * - "route": numbered stops joined by the dashed route line, the same mark as the itinerary spine
+ * - "points": unconnected markers (a destination and its neighbours)
+ * Leaflet is imported only when the map approaches the viewport. Scroll-wheel zoom is off and one-finger dragging
+ * is off on touch screens, so the map never traps page scrolling; zoom buttons and the stop list stay available.
+ * The stop list doubles as the accessible, text-only version of the map.
+ */
+import { formatCoords, type LatLng } from '../../lib/geo';
+
+export interface MapPoint {
+  name: string;
+  coords: LatLng;
+  note?: string;
+  approx?: boolean;
+  href?: string;
+  /** highlighted marker (e.g. the current destination) */
+  primary?: boolean;
+}
+
+interface Props {
+  id: string;
+  points: MapPoint[];
+  mode?: 'route' | 'points';
+  title: string;
+  /** label for the list beside the map */
+  listLabel?: string;
+  /** "stacked" puts the stop list under the map, for narrow columns */
+  layout?: 'side' | 'stacked';
+}
+
+const { id, points, mode = 'route', title, listLabel = 'Stops on the route', layout = 'side' } = Astro.props;
+const hasApprox = points.some((p) => p.approx);
+---
+
+<div class:list={['route-map', `route-map--${layout}`]} data-route-map={id} data-mode={mode}>
+  <div class="route-map__frame">
+    <div class="route-map__canvas" data-map-canvas role="region" aria-label={`${title} (interactive map)`}>
+      <p class="route-map__state" data-map-state>Loading map…</p>
+    </div>
+  </div>
+
+  <div class="route-map__side">
+    <h3 class="route-map__title">{listLabel}</h3>
+    <ol class:list={['route-map__stops', { 'is-route': mode === 'route' }]} role="list">
+      {
+        points.map((p, i) => (
+          <li class:list={['route-map__stop', { 'is-primary': p.primary }]}>
+            <span class="route-map__dot" aria-hidden="true">{mode === 'route' ? i + 1 : ''}</span>
+            <div class="route-map__stop-text">
+              <button type="button" class="route-map__stop-btn" data-stop={i}>
+                {p.name}
+                <span class="visually-hidden">: show on map</span>
+              </button>
+              <span class="route-map__meta">
+                {p.note && <span>{p.note}</span>}
+                <span class="route-map__coords">{formatCoords(p.coords)}{p.approx && ' (approx.)'}</span>
+              </span>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    {hasApprox && <p class="route-map__footnote">Pins marked approximate show camps or stations whose exact positions are not published.</p>}
+  </div>
+
+  <script type="application/json" data-map-points set:html={JSON.stringify(points)} />
+</div>
+
+<script>
+  import type { Map as LeafletMap, Marker } from 'leaflet';
+
+  interface Point {
+    name: string;
+    coords: [number, number];
+    note?: string;
+    approx?: boolean;
+    href?: string;
+    primary?: boolean;
+  }
+
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  async function mount(root: HTMLElement) {
+    const canvas = root.querySelector<HTMLElement>('[data-map-canvas]')!;
+    const state = root.querySelector<HTMLElement>('[data-map-state]')!;
+    const points: Point[] = JSON.parse(root.querySelector('[data-map-points]')?.textContent ?? '[]');
+    const isRoute = root.dataset.mode === 'route';
+
+    let L: typeof import('leaflet');
+    try {
+      const [mod] = await Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]);
+      L = mod.default ?? mod;
+    } catch {
+      state.textContent = 'The map could not load. Every stop is listed beside it.';
+      state.classList.add('is-error');
+      return;
+    }
+
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    const map: LeafletMap = L.map(canvas, {
+      scrollWheelZoom: false,
+      dragging: !touch,
+      zoomControl: true,
+      attributionControl: true,
+    });
+
+    let failed = 0;
+    // OpenStreetMap's standard tiles: free for light use with attribution, no key (tile usage policy applies).
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    });
+    tiles.on('tileerror', () => {
+      failed += 1;
+      if (failed === 6) {
+        state.textContent = 'Map tiles are not loading right now. The stops are listed beside the map.';
+        state.classList.add('is-error');
+        state.hidden = false;
+      }
+    });
+    tiles.on('load', () => {
+      if (!state.classList.contains('is-error')) state.hidden = true;
+    });
+    tiles.addTo(map);
+
+    const markers: Marker[] = points.map((p, i) => {
+      const icon = L.divIcon({
+        className: '',
+        html: `<span class="tw-marker${p.primary ? ' is-primary' : ''}${isRoute ? '' : ' is-point'}">${isRoute ? i + 1 : ''}</span>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+        popupAnchor: [0, -14],
+      });
+      const popup = `<strong>${esc(p.name)}</strong>${p.note ? `<br><span>${esc(p.note)}</span>` : ''}${p.approx ? '<br><em>Approximate position</em>' : ''}${p.href ? `<br><a href="${esc(p.href)}">Discover Destination</a>` : ''}`;
+      return L.marker(p.coords, { icon, title: p.name, alt: p.name, keyboard: true }).addTo(map).bindPopup(popup);
+    });
+
+    if (isRoute && points.length > 1) {
+      L.polyline(
+        points.map((p) => p.coords),
+        { color: '#B16F4A', weight: 2.5, opacity: 0.95, dashArray: '6 8', lineCap: 'round' },
+      ).addTo(map);
+    }
+
+    const bounds = L.latLngBounds(points.map((p) => p.coords));
+    map.fitBounds(bounds, { padding: [40, 40], maxZoom: points.length === 1 ? 9 : 12 });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-stop]').forEach((button) =>
+      button.addEventListener('click', () => {
+        const i = Number(button.dataset.stop);
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        map.flyTo(points[i].coords, Math.max(map.getZoom(), 11), { duration: reduce ? 0 : 0.8 });
+        markers[i].openPopup();
+        root.querySelectorAll('.route-map__stop').forEach((li, j) => li.classList.toggle('is-active', j === i));
+      }),
+    );
+
+    // Let a deliberate click on the map enable wheel zoom, and leaving it switch zoom off again.
+    canvas.addEventListener('click', () => map.scrollWheelZoom.enable());
+    canvas.addEventListener('mouseleave', () => map.scrollWheelZoom.disable());
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-route-map]').forEach((root) => {
+    if (!('IntersectionObserver' in window)) {
+      mount(root);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          mount(root);
+        }
+      },
+      { rootMargin: '400px 0px' },
+    );
+    io.observe(root);
+  });
+</script>
+
+<style>
+  .route-map {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .route-map__frame {
+    position: relative;
+    border: 1px solid var(--border);
+    background: var(--linen);
+  }
+
+  .route-map__canvas {
+    position: relative;
+    height: clamp(22rem, 60vh, 36rem);
+    z-index: 0;
+  }
+
+  .route-map__state {
+    position: absolute;
+    inset: 0;
+    z-index: 500;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    text-align: center;
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+    background: var(--linen);
+    pointer-events: none;
+  }
+
+  .route-map__state.is-error {
+    color: var(--error);
+    font-weight: 600;
+  }
+
+  .route-map__title {
+    margin-bottom: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .route-map__stops {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  /* The route line again, running through the list of stops. */
+  .route-map__stops.is-route::before {
+    content: '';
+    position: absolute;
+    left: 0.85rem;
+    top: 1.2rem;
+    bottom: 1.2rem;
+    border-left: 1.5px dashed var(--clay);
+  }
+
+  .route-map__stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    gap: 0.85rem;
+    align-items: start;
+    padding-block: 0.35rem;
+  }
+
+  .route-map__dot {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: 0.5rem;
+    border: 1.5px solid var(--clay);
+    border-radius: 50%;
+    background: var(--surface-page);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-accent-strong);
+    position: relative;
+  }
+
+  .surface-alt .route-map__dot {
+    background: var(--surface-alt);
+  }
+
+  .route-map__stop.is-primary .route-map__dot,
+  .route-map__stop.is-active .route-map__dot {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: var(--ivory);
+  }
+
+  .route-map__stop-text {
+    display: grid;
+  }
+
+  .route-map__stop-btn {
+    justify-self: start;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    text-align: left;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+    text-underline-offset: 0.2em;
+    transition: color var(--dur-hover) var(--ease-out);
+  }
+
+  .route-map__stop-btn:hover {
+    color: var(--text-accent-strong);
+    text-decoration-color: currentColor;
+  }
+
+  .route-map__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+    margin-top: -0.35rem;
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  .route-map__coords {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .route-map__footnote {
+    margin-top: 1rem;
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  /* Leaflet chrome restyled to the brand. */
+  .route-map :global(.leaflet-container) {
+    font-family: var(--font-sans);
+    background: var(--linen);
+  }
+
+  .route-map :global(.leaflet-tile-pane) {
+    filter: sepia(0.28) saturate(0.72) brightness(1.02);
+  }
+
+  .route-map :global(.tw-marker) {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--ivory);
+    border: 2px solid var(--clay);
+    color: var(--forest);
+    font: 700 12px/1 var(--font-sans);
+    box-shadow: 0 2px 6px rgb(31 45 37 / 0.35);
+  }
+
+  .route-map :global(.tw-marker.is-point) {
+    width: 18px;
+    height: 18px;
+    margin: 5px;
+    background: var(--clay);
+    border-color: var(--ivory);
+  }
+
+  .route-map :global(.tw-marker.is-primary) {
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    background: var(--forest);
+    border-color: var(--ivory);
+    color: var(--ivory);
+  }
+
+  .route-map :global(.leaflet-popup-content-wrapper) {
+    border-radius: var(--radius-soft);
+    color: var(--forest);
+  }
+
+  .route-map :global(.leaflet-popup-content) {
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .route-map :global(.leaflet-popup-content a) {
+    color: var(--text-accent-strong);
+    font-weight: 600;
+  }
+
+  .route-map :global(.leaflet-bar a) {
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    color: var(--forest);
+  }
+
+  .route-map :global(.leaflet-control-attribution) {
+    font-size: 0.6875rem;
+    background: rgb(247 244 236 / 0.9);
+  }
+
+  .route-map :global(.leaflet-control-attribution a) {
+    color: var(--forest);
+  }
+
+  @media (min-width: 64rem) {
+    .route-map--side {
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .route-map--stacked .route-map__stops {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1.5rem;
+    }
+
+    .route-map--stacked .route-map__stops.is-route::before {
+      display: none;
+    }
+  }
+</style>

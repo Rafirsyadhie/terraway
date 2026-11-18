@@ -1,6 +1,5 @@
 ---
 import type { PhotoKey } from '../../lib/photos';
-import { getPhoto } from '../../lib/photos';
 import Photo from './Photo.astro';
 
 interface Action {
@@ -18,7 +17,6 @@ interface Props {
 }
 
 const { photo, title, text, primary, secondary, focus } = Astro.props;
-const p = getPhoto(photo);
 ---
 
 <section class="cta on-photo" aria-labelledby="closing-cta-title">
@@ -33,9 +31,6 @@ const p = getPhoto(photo);
       {secondary && <a class="btn btn--ghost" href={secondary.href}>{secondary.label}</a>}
     </div>
   </div>
-  <p class="cta__credit">
-    {p.caption}. Photo: <a href={p.credit.url} target="_blank" rel="noopener">{p.credit.name}<span class="visually-hidden"> on Unsplash (opens in a new tab)</span></a> / Unsplash
-  </p>
 </section>
 
 <style>
@@ -92,19 +87,5 @@ const p = getPhoto(photo);
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 0.5rem;
-  }
-
-  .cta__credit {
-    position: absolute;
-    right: var(--gutter);
-    bottom: 1rem;
-    left: var(--gutter);
-    text-align: right;
-    font-size: 0.75rem;
-    color: var(--text-inverse-muted);
-  }
-
-  .cta__credit a {
-    color: var(--linen);
   }
 </style>

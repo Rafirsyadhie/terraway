@@ -1,9 +1,6 @@
 ---
-import { getPhoto } from '../../lib/photos';
 import Coordinates from '../common/Coordinates.astro';
 import Photo from '../common/Photo.astro';
-
-const hero = getPhoto('sumba-wairinding');
 ---
 
 <section class="hero on-photo" aria-labelledby="hero-title">
@@ -41,9 +38,6 @@ const hero = getPhoto('sumba-wairinding');
     <span class="visually-hidden"> to the introduction</span>
   </a>
 
-  <p class="hero__credit">
-    Photo: <a href={hero.credit.url} target="_blank" rel="noopener">{hero.credit.name}<span class="visually-hidden"> on Unsplash (opens in a new tab)</span></a> / Unsplash
-  </p>
 </section>
 
 <style>
@@ -191,27 +185,9 @@ const hero = getPhoto('sumba-wairinding');
     }
   }
 
-  .hero__credit {
-    position: absolute;
-    left: var(--gutter);
-    bottom: 1rem;
-    font-size: 0.75rem;
-    color: var(--text-inverse-muted);
-  }
-
-  .hero__credit a {
-    color: var(--linen);
-  }
-
   @media (min-width: 64rem) {
     .hero__scroll {
       display: inline-flex;
-    }
-
-    .hero__credit {
-      left: auto;
-      right: var(--gutter);
-      bottom: 1rem;
     }
   }
 </style>

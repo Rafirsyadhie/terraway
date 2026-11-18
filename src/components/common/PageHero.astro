@@ -5,7 +5,7 @@
  *  - "split": title on ivory beside a tall photograph, for a calmer editorial opening
  */
 import type { LatLng } from '../../lib/geo';
-import { getPhoto, type PhotoKey } from '../../lib/photos';
+import type { PhotoKey } from '../../lib/photos';
 import Coordinates from './Coordinates.astro';
 import Photo from './Photo.astro';
 
@@ -24,7 +24,6 @@ interface Props {
 }
 
 const { variant = 'photo', kicker, title, lede, photo, alt, place, coords, focus } = Astro.props;
-const p = getPhoto(photo);
 ---
 
 {
@@ -39,9 +38,6 @@ const p = getPhoto(photo);
         <p class="page-hero__lede">{lede}</p>
         {coords && <Coordinates coords={coords} place={place} class="page-hero__coords" />}
       </div>
-      <p class="page-hero__credit">
-        Photo: <a href={p.credit.url} target="_blank" rel="noopener">{p.credit.name}<span class="visually-hidden"> on Unsplash (opens in a new tab)</span></a> / Unsplash
-      </p>
     </section>
   ) : (
     <section class="page-hero page-hero--split container" aria-labelledby="page-title">
@@ -58,7 +54,6 @@ const p = getPhoto(photo);
         priority
         alt={alt}
         focus={focus}
-        caption
         class="page-hero__figure"
       />
     </section>
@@ -142,18 +137,6 @@ const p = getPhoto(photo);
   .page-hero--photo .page-hero__kicker,
   .page-hero--photo .page-hero__lede,
   .page-hero--photo .page-hero__coords {
-    color: var(--linen);
-  }
-
-  .page-hero__credit {
-    position: absolute;
-    right: var(--gutter);
-    bottom: 1rem;
-    font-size: 0.75rem;
-    color: var(--text-inverse-muted);
-  }
-
-  .page-hero__credit a {
     color: var(--linen);
   }
 

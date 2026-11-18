@@ -14,7 +14,7 @@ const { destination: d } = Astro.props;
 
 <section class="feature section--tight" aria-labelledby="feature-title">
   <div class="container feature__layout">
-    <Photo name={d.hero} sizes="(min-width: 64rem) 58vw, 100vw" ratio={3 / 2} caption class="feature__photo" />
+    <Photo name={d.hero} sizes="(min-width: 64rem) 58vw, 100vw" ratio={3 / 2} class="feature__photo" />
     <div class="feature__text" data-reveal>
       <Chapter no={1} label="Featured destination" />
       <h2 id="feature-title" class="display h-section">{d.name}</h2>

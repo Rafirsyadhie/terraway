@@ -23,7 +23,6 @@ const items = photos.map((key) => {
   return {
     key,
     caption: p.caption,
-    credit: p.credit,
     src: photoUrl(p, { width: 1600 }),
     srcset: photoSrcset(p, { maxWidth: 2400 }),
     width: p.width,
@@ -57,13 +56,9 @@ const items = photos.map((key) => {
           <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3L3 17" stroke="currentColor" stroke-width="1.5" /></svg>
         </button>
       </div>
-      <figure class="lightbox__figure">
+      <div class="lightbox__figure">
         <img class="lightbox__img" alt="" data-lb-img />
-        <figcaption class="lightbox__caption">
-          <span data-lb-caption></span>
-          <span class="lightbox__credit">Photo: <a data-lb-credit target="_blank" rel="noopener"></a> / Unsplash</span>
-        </figcaption>
-      </figure>
+      </div>
       <button class="lightbox__btn lightbox__nav lightbox__nav--prev" type="button" data-lb-prev>
         <span class="visually-hidden">Previous photo</span>
         <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M14 4L7 11l7 7" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
@@ -80,7 +75,6 @@ const items = photos.map((key) => {
 <script>
   interface Item {
     caption: string;
-    credit: { name: string; url: string };
     src: string;
     srcset: string;
     width: number;
@@ -93,8 +87,6 @@ const items = photos.map((key) => {
     if (!dialog || !data) return;
     const items: Item[] = JSON.parse(data.textContent ?? '[]');
     const img = dialog.querySelector<HTMLImageElement>('[data-lb-img]')!;
-    const caption = dialog.querySelector<HTMLElement>('[data-lb-caption]')!;
-    const credit = dialog.querySelector<HTMLAnchorElement>('[data-lb-credit]')!;
     const count = dialog.querySelector<HTMLElement>('[data-lb-count]')!;
     let index = 0;
     let opener: HTMLElement | null = null;
@@ -109,9 +101,6 @@ const items = photos.map((key) => {
       img.srcset = item.srcset;
       img.src = item.src;
       img.alt = item.caption;
-      caption.textContent = item.caption;
-      credit.textContent = item.credit.name;
-      credit.href = item.credit.url;
       count.textContent = `${index + 1} / ${items.length}`;
     };
 
@@ -275,8 +264,7 @@ const items = photos.map((key) => {
   .lightbox__figure {
     min-height: 0;
     display: grid;
-    grid-template-rows: 1fr auto;
-    gap: 0.75rem;
+    grid-template-rows: 1fr;
     justify-items: center;
     padding-block: 0.75rem;
   }
@@ -293,27 +281,6 @@ const items = photos.map((key) => {
 
   .lightbox__img.is-loaded {
     opacity: 1;
-  }
-
-  .lightbox__caption {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.25rem 1rem;
-    text-align: center;
-    font-family: var(--font-display);
-    font-style: italic;
-  }
-
-  .lightbox__credit {
-    font-family: var(--font-sans);
-    font-style: normal;
-    font-size: 0.8125rem;
-    color: var(--text-inverse-muted);
-  }
-
-  .lightbox__credit a {
-    color: var(--linen);
   }
 
   .lightbox__nav {

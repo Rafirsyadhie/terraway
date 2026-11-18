@@ -105,9 +105,10 @@ Defined as CSS custom properties in `src/styles/tokens.css`.
 ## Photography
 
 All photographs are by independent photographers on [Unsplash](https://unsplash.com), used under the Unsplash
-License, hotlinked from Unsplash's image CDN with responsive sizes and AVIF/WebP, and credited on the image and on
-`/credits`. Captions name a specific place only where the photographer recorded it; otherwise they describe the
-subject. To change the library, edit the picks in `scripts/build-photo-library.mjs` and run
+License, hotlinked from Unsplash's image CDN with responsive sizes and AVIF/WebP. Photos carry no visible caption or
+credit on the pages themselves (the Unsplash License does not require one); every photographer is credited on
+`/credits`. Each photo's description is used as its alt text, and names a specific place only where the photographer
+recorded it; otherwise it describes the subject. To change the library, edit the picks in `scripts/build-photo-library.mjs` and run
 `node scripts/build-photo-library.mjs` (it records exact pixel dimensions so images never cause layout shift).
 
 ## Honesty notes

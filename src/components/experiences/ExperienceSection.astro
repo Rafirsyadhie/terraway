@@ -26,12 +26,12 @@ const no = String(index + 1).padStart(2, '0');
   <div class="container xps__layout">
     {
       variant === 'plate' && (
-        <Photo name={xp.hero} sizes="(min-width: 64rem) 46vw, 100vw" ratio={4 / 5} caption class="xps__plate" />
+        <Photo name={xp.hero} sizes="(min-width: 64rem) 46vw, 100vw" ratio={4 / 5} class="xps__plate" />
       )
     }
     {
       variant === 'band' && (
-        <Photo name={xp.hero} sizes="100vw" ratio={21 / 9} caption class="xps__band" parallax />
+        <Photo name={xp.hero} sizes="100vw" ratio={21 / 9} class="xps__band" parallax />
       )
     }
 
@@ -49,8 +49,8 @@ const no = String(index + 1).padStart(2, '0');
     {
       variant === 'pair' && (
         <div class="xps__pair">
-          <Photo name={xp.hero} sizes="(min-width: 64rem) 30vw, 70vw" ratio={4 / 5} caption class="xps__pair-a" />
-          <Photo name={xp.supporting[0]} sizes="(min-width: 64rem) 20vw, 50vw" ratio={1} caption class="xps__pair-b" />
+          <Photo name={xp.hero} sizes="(min-width: 64rem) 30vw, 70vw" ratio={4 / 5} class="xps__pair-a" />
+          <Photo name={xp.supporting[0]} sizes="(min-width: 64rem) 20vw, 50vw" ratio={1} class="xps__pair-b" />
         </div>
       )
     }

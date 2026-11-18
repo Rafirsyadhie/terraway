@@ -2,6 +2,7 @@
 /**
  * Responsive photograph from the curated library.
  * Always renders explicit width/height (from the crop ratio or the original) so nothing shifts while loading.
+ * No visible caption or credit: the library caption becomes the alt text, and photographers are credited on /credits.
  */
 import { getPhoto, photoSrcset, photoUrl, type PhotoKey } from '../../lib/photos';
 
@@ -18,8 +19,6 @@ interface Props {
   class?: string;
   zoom?: boolean;
   parallax?: boolean;
-  /** render a figcaption with caption and credit */
-  caption?: boolean | string;
   maxWidth?: number;
   quality?: number;
   /** view-transition-name for a shared-element morph between pages (must be unique on the page) */
@@ -36,7 +35,6 @@ const {
   class: className,
   zoom = false,
   parallax = false,
-  caption = false,
   maxWidth,
   quality,
   transitionName,
@@ -49,11 +47,9 @@ const width = baseWidth;
 const height = Math.round(baseWidth / r);
 const src = photoUrl(photo, { width: Math.min(1280, photo.width), ratio, focus, quality });
 const srcset = photoSrcset(photo, { ratio, focus, maxWidth, quality });
-const captionText = typeof caption === 'string' ? caption : photo.caption;
-const Tag = caption ? 'figure' : 'div';
 ---
 
-<Tag class:list={['photo-frame', className]}>
+<div class:list={['photo-frame', className]}>
   <div
     class:list={['photo', { 'photo--zoom': zoom }]}
     style={`aspect-ratio: ${r.toFixed(4)}${transitionName ? `; view-transition-name: ${transitionName}` : ''}`}
@@ -71,38 +67,4 @@ const Tag = caption ? 'figure' : 'div';
       fetchpriority={priority ? 'high' : 'auto'}
     />
   </div>
-  {
-    caption && (
-      <figcaption class="photo-caption">
-        <span class="photo-caption__text">{captionText}</span>
-        <span class="credit">
-          Photo: <a href={photo.credit.url} rel="noopener" target="_blank">{photo.credit.name}<span class="visually-hidden"> on Unsplash (opens in a new tab)</span></a> / Unsplash
-        </span>
-      </figcaption>
-    )
-  }
-</Tag>
-
-<style>
-  .photo-frame {
-    margin: 0;
-  }
-
-  .photo-caption {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-    padding-top: 0.75rem;
-    font-size: var(--step--1);
-    line-height: 1.45;
-    color: var(--text-secondary);
-  }
-
-  .photo-caption__text {
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 1.05em;
-    color: var(--text-primary);
-  }
-</style>
+</div>

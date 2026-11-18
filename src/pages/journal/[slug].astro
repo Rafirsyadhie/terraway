@@ -58,7 +58,7 @@ let firstParagraph = true;
     </header>
 
     <div class="article__hero container">
-      <Photo name={a.hero} sizes="(min-width: 90rem) 1312px, 100vw" ratio={21 / 10} priority caption transitionName={`article-${a.slug}`} maxWidth={2560} />
+      <Photo name={a.hero} sizes="(min-width: 90rem) 1312px, 100vw" ratio={21 / 10} priority transitionName={`article-${a.slug}`} maxWidth={2560} />
     </div>
 
     <div class="article__layout container">
@@ -80,7 +80,7 @@ let firstParagraph = true;
             if (block.type === 'h2') return <h2 id={slugify(block.text)}>{block.text}</h2>;
             if (block.type === 'list') return <ul>{block.items.map((item) => <li>{item}</li>)}</ul>;
             if (block.type === 'quote') return <blockquote class="prose__quote"><p>{block.text}</p></blockquote>;
-            return <Photo name={block.photo} sizes="(min-width: 64rem) 680px, 100vw" caption />;
+            return <Photo name={block.photo} sizes="(min-width: 64rem) 680px, 100vw" />;
           })
         }
 

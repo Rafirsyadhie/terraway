@@ -494,6 +494,110 @@ export const itineraries: Record<string, Itinerary> = {
     related: ['sekonyer-river-klotok', 'rinjani-crater-rim', 'bromo-ijen-fire-and-sand'],
   },
 
+  'toba-batak-highlands': {
+    intro:
+      'Six days around Lake Toba, the crater lake of a supervolcano in the Sumatran highlands, staying on Samosir and spending time with the Batak Toba communities who live around its shores.',
+    overview: [
+      'The journey starts at Silangit, drives along the southern shore through Balige and crosses by ferry to Samosir, the island in the middle of the lake. From a base near Tuktuk, the days move between Batak history, the weaving villages of the west coast and the high grassy ridges that look down on the caldera.',
+      'It is a gentle journey: short walks, cool air and long evenings by the water. A Batak guide travels with you throughout, which makes the difference between seeing the villages and understanding them.',
+    ],
+    highlights: [
+      'The tombs of the Sidabutar kings at Tomok',
+      'The stone council chairs of Huta Siallagan',
+      'An afternoon with ulos weavers near Pangururan',
+      'Sunset walk on the ridge of Bukit Holbung',
+      'The Sipiso-piso waterfall on the northern rim',
+    ],
+    route: [
+      { name: 'Silangit airport', coords: [2.2598, 98.9919], days: 'Day 1' },
+      { name: 'Balige', coords: [2.3337, 99.0662], days: 'Day 1' },
+      { name: 'Ajibata ferry', coords: [2.6577, 98.9365], days: 'Days 1 and 5' },
+      { name: 'Tuktuk, Samosir', coords: [2.6667, 98.8542], days: 'Days 1 to 4' },
+      { name: 'Huta Siallagan, Ambarita', coords: [2.6889, 98.8358], days: 'Day 2', approx: true },
+      { name: 'Pangururan', coords: [2.6111, 98.7031], days: 'Days 3 and 4' },
+      { name: 'Bukit Holbung', coords: [2.5483, 98.7158], days: 'Day 3', approx: true },
+      { name: 'Sipiso-piso waterfall', coords: [2.9175, 98.5197], days: 'Day 5' },
+      { name: 'Medan, Kualanamu airport', coords: [3.6422, 98.8853], days: 'Day 6' },
+    ],
+    days: [
+      { title: 'Across to Samosir', place: 'Silangit to Tuktuk', text: 'Arrive at Silangit and drive along the south shore, stopping at the market town of Balige. Cross from Ajibata by ferry to Samosir and settle in by the water near Tuktuk.', effort: 'Around 2 hours of driving and a 45-minute ferry', meals: 'Lunch, dinner', overnight: 'Lakeside guesthouse, Tuktuk' },
+      { title: 'Kings and councils', place: 'Tomok and Ambarita', text: 'With your Batak guide, visit the carved stone tombs of the Sidabutar kings at Tomok and the stone chairs of Huta Siallagan, where elders once met in council. The afternoon is free for swimming or a slow walk along the shore.', effort: 'Easy village walks', meals: 'All meals', overnight: 'Lakeside guesthouse, Tuktuk' },
+      { title: 'Over the island', place: 'Pangururan and Bukit Holbung', text: 'Drive across Samosir’s uplands to the west coast and the hot springs near Pangururan. Late in the day, walk the grassy ridge of Bukit Holbung as the light falls across the lake.', effort: 'A 1 to 2 hour walk on open hillside', meals: 'All meals', overnight: 'Lakeside guesthouse, Tuktuk' },
+      { title: 'Ulos and village life', place: 'Pangururan', text: 'Spend the morning with weaving families near Pangururan, learning how ulos are made and when they are given. Lunch in a village and an unhurried afternoon.', meals: 'All meals', overnight: 'Lakeside guesthouse, Tuktuk' },
+      { title: 'The northern rim', place: 'Samosir to Sipiso-piso', text: 'Ferry back to the mainland and drive around the eastern and northern shore to the Sipiso-piso waterfall, which drops more than a hundred metres into a gorge at the head of the lake. Continue down from the highlands.', effort: 'Around 5 hours of driving with stops', meals: 'All meals', overnight: 'Hotel near Medan' },
+      { title: 'Departure', place: 'Medan', text: 'Transfer to Kualanamu airport for onward flights.', meals: 'Breakfast', overnight: 'None' },
+    ],
+    included: [
+      'Five nights in a lakeside guesthouse and a hotel near Medan',
+      'All meals as listed',
+      'Private vehicle and driver throughout, including ferry crossings',
+      'Batak guide for the whole journey',
+      'Village visit contributions and site entry',
+    ],
+    excluded: [...standardExcluded, 'Flights into Silangit and out of Medan', 'Ulos and purchases from weavers'],
+    stays: [
+      { name: 'Lakeside guesthouse, Tuktuk', nights: '4 nights', text: 'A small, family-run guesthouse with rooms facing the lake, private bathrooms with hot water and a jetty for swimming.' },
+      { name: 'Hotel near Medan', nights: '1 night', text: 'A comfortable hotel within easy reach of Kualanamu airport.' },
+    ],
+    important: [
+      { title: 'Sundays', text: 'Most Batak Toba are Christian. Village visits are planned around Sunday church.' },
+      { title: 'Climate', text: 'The lake sits around 900 metres up. Evenings are cool and rain can arrive in any month.' },
+      { title: 'Swimming', text: 'The lake is deep and cold away from the shore. Swim only where your guesthouse advises.' },
+    ],
+    gallery: ['toba-aerial', 'toba-holbung', 'toba-batak-roof', 'toba-caldera', 'toba-hills', 'toba-boats'],
+    related: ['leuser-rainforest-trek', 'toraja-highlands', 'sumba-savanna-and-ikat'],
+  },
+
+  'wakatobi-reef-islands': {
+    intro:
+      'A week in Wakatobi National Park, off the southeastern tip of Sulawesi, based on a small island where the reef begins a few strokes from the beach.',
+    overview: [
+      'Wakatobi is far from anywhere, and its reefs show it: hard coral gardens and walls in remarkably good condition, partly thanks to communities that manage their own fishing grounds. Most days revolve around the water, snorkelling from the shore or by boat to sites chosen with the tide.',
+      'The journey also spends time with the Bajau, who have long lived on and around the sea here. A visit to a stilt village is arranged through community guides and made by canoe, on the community’s terms.',
+    ],
+    highlights: [
+      'Snorkelling the house reefs around Hoga',
+      'Boat days to coral walls in the national park',
+      'A canoe visit to a Bajau stilt village with community guides',
+      'A forest and village walk on Kaledupa',
+    ],
+    route: [
+      { name: 'Wangi-Wangi', coords: [-5.3236, 123.5394], days: 'Days 1, 2 and 7' },
+      { name: 'Hoga Island', coords: [-5.466, 123.763], days: 'Days 2 to 6' },
+      { name: 'Sampela Bajau village', coords: [-5.4825, 123.7395], days: 'Day 4', approx: true },
+      { name: 'Kaledupa', coords: [-5.4886, 123.7186], days: 'Day 5', approx: true },
+    ],
+    days: [
+      { title: 'Arrival in Wakatobi', place: 'Wangi-Wangi', text: 'Fly via Makassar or Kendari to Wangi-Wangi, the main island of the park, and settle into a guesthouse near the harbour.', meals: 'Dinner', overnight: 'Guesthouse, Wangi-Wangi' },
+      { title: 'Out to Hoga', place: 'Hoga Island', text: 'Boat across to Hoga, a small island ringed by reef. First snorkel on the house reef in the afternoon.', effort: 'Around 2 hours by boat', meals: 'All meals', overnight: 'Island bungalows, Hoga' },
+      { title: 'Coral walls', place: 'Wakatobi National Park', text: 'A boat day to the walls and coral gardens around Hoga and Kaledupa, with two or three snorkels chosen by tide and current.', effort: 'Snorkelling, sometimes in current', meals: 'All meals', overnight: 'Island bungalows, Hoga' },
+      { title: 'The Bajau village', place: 'Sampela', text: 'With guides from the community, visit a Bajau stilt village built over the reef flat, travelling by canoe between the houses. A quiet afternoon back on Hoga.', meals: 'All meals', overnight: 'Island bungalows, Hoga' },
+      { title: 'Kaledupa', place: 'Kaledupa', text: 'Cross to Kaledupa for a walk through village gardens and forest, and time with weavers who make the island’s traditional cloth.', effort: 'Easy walking in heat', meals: 'All meals', overnight: 'Island bungalows, Hoga' },
+      { title: 'A last day on the reef', place: 'Hoga Island', text: 'An unscheduled day: snorkel from the beach, take a boat to a favourite site, or simply rest in the shade.', meals: 'All meals', overnight: 'Island bungalows, Hoga' },
+      { title: 'Departure', place: 'Hoga to Wangi-Wangi', text: 'Boat back to Wangi-Wangi for the flight out.', meals: 'Breakfast', overnight: 'None' },
+    ],
+    included: [
+      'Six nights in a guesthouse and island bungalows',
+      'All meals as listed and drinking water',
+      'Boat transfers and boat days with captain and guide',
+      'Wakatobi National Park entry',
+      'Community guides and village contributions',
+      'Snorkelling equipment',
+    ],
+    excluded: [...standardExcluded, 'Flights to and from Wangi-Wangi', 'Scuba diving (can be arranged locally)'],
+    stays: [
+      { name: 'Guesthouse, Wangi-Wangi', nights: '1 night', text: 'A simple guesthouse with private bathrooms near the harbour.' },
+      { name: 'Island bungalows, Hoga', nights: '5 nights', text: 'Wooden bungalows a short walk from the beach, with fans, mosquito nets and shared or private bathrooms. Power runs in the evening.' },
+    ],
+    important: [
+      { title: 'Flights', text: 'Flights to Wangi-Wangi are small and infrequent. Plan a spare day on either side.' },
+      { title: 'Cash', text: 'There are very few ATMs in the islands. Bring enough rupiah for the week.' },
+      { title: 'Village visits', text: 'Bajau villages are homes. Visits follow the community guides’ lead, including on photography.' },
+    ],
+    gallery: ['waka-reef', 'waka-anemone', 'waka-shallows', 'waka-light'],
+    related: ['karst-lagoons-raja-ampat', 'komodo-by-phinisi', 'banda-nutmeg-islands'],
+  },
+
   'banda-nutmeg-islands': {
     intro:
       'A week in the original Spice Islands: the old town and forts of Banda Neira, the nutmeg groves of Banda Besar, a dawn climb up Gunung Api and reefs a short swim from the harbour.',

@@ -35,10 +35,10 @@ const want = (group) => !checks || checks.includes(group)
 
 if (want('destinations')) {
   const card = '#explore [data-filter-item]'
-  await check('destinations: all 11 shown, empty state hidden', async () => {
+  await check('destinations: all 12 shown, empty state hidden', async () => {
     await go('/destinations')
     const n = await visibleCount(card)
-    assert(n === 11, `visible ${n}`)
+    assert(n === 12, `visible ${n}`)
     assert(await page.isHidden('#explore [data-filter-empty]'), 'empty state visible')
     return `${n} cards`
   })
@@ -59,7 +59,7 @@ if (want('destinations')) {
   await check('destinations: empty-state button clears every filter', async () => {
     await page.click('#explore [data-filter-clear]')
     await page.waitForTimeout(200)
-    assert((await visibleCount(card)) === 11, 'not reset')
+    assert((await visibleCount(card)) === 12, 'not reset')
     assert(!page.url().includes('region='), 'url still filtered')
   })
   await check('destinations: search "volcano" finds the volcanic places', async () => {
@@ -73,7 +73,7 @@ if (want('destinations')) {
     await page.click('#explore [data-filter-reset]')
     await page.waitForTimeout(250)
     assert((await page.inputValue('#dest-q')) === '', 'search not cleared')
-    assert((await visibleCount(card)) === 11, 'not all visible')
+    assert((await visibleCount(card)) === 12, 'not all visible')
   })
   await check('destinations: ?region=sulawesi deep link pre-filters', async () => {
     await go('/destinations?region=sulawesi')
@@ -157,9 +157,9 @@ if (want('contact')) {
 if (want('journeys')) {
   const card = '#all-journeys [data-filter-item]'
   const titles = () => page.$$eval(card, (els) => els.filter((e) => !e.hidden).map((e) => e.querySelector('h3').textContent.trim()))
-  await check('journeys: all 10 listed', async () => {
+  await check('journeys: all 12 listed', async () => {
     await go('/journeys')
-    assert((await visibleCount(card)) === 10, `visible ${await visibleCount(card)}`)
+    assert((await visibleCount(card)) === 12, `visible ${await visibleCount(card)}`)
   })
   await check('journeys: destination select narrows to Komodo journeys', async () => {
     await page.selectOption('#f-destination', 'komodo')
@@ -194,7 +194,7 @@ if (want('journeys')) {
   await check('journeys: ?experience=culture-heritage deep link (from Experiences page)', async () => {
     await go('/journeys?experience=culture-heritage')
     const t = await titles()
-    assert(t.length === 3 && (await page.inputValue('#f-experience')) === 'culture-heritage', t.join(','))
+    assert(t.length === 4 && (await page.inputValue('#f-experience')) === 'culture-heritage', t.join(','))
     return t.join(', ')
   })
 }
@@ -271,9 +271,9 @@ if (want('destination')) {
     const markers = await page.$$eval('[data-route-map] .leaflet-marker-icon', (m) => m.length)
     assert(markers === 4, `markers ${markers}`)
   })
-  await check('destination detail: empty journeys state for Wakatobi links to contact', async () => {
-    const t = await page.textContent('#journeys')
-    assert(/No set journey here yet/.test(t), 'no empty state')
+  await check('destination detail: Wakatobi lists its new journey', async () => {
+    const n = await page.$$eval('#journeys .journey-card', (c) => c.length)
+    assert(n === 1, `journeys ${n}`)
   })
   await check('destination detail: Komodo lists its two journeys', async () => {
     await go('/destinations/komodo')
@@ -284,11 +284,11 @@ if (want('destination')) {
 
 if (want('journal')) {
   const card = '#archive [data-filter-item]'
-  await check('journal: all 8 articles, each with a reading time', async () => {
+  await check('journal: all 9 articles, each with a reading time', async () => {
     await go('/journal')
     const n = await visibleCount(card)
     const times = await page.$$eval(`${card} .article-card__meta`, (m) => m.map((x) => /\d+ min read/.test(x.textContent)))
-    assert(n === 8 && times.every(Boolean), `visible ${n}`)
+    assert(n === 9 && times.every(Boolean), `visible ${n}`)
   })
   await check('journal: category chip Travel Tips shows two articles', async () => {
     await page.click('#archive label.chip:has(input[name=category][value=travel-tips])')
@@ -309,7 +309,7 @@ if (want('journal')) {
     assert(await page.isVisible('#archive [data-filter-empty]'), 'no empty state')
     await page.click('#archive [data-filter-clear]')
     await page.waitForTimeout(200)
-    assert((await visibleCount(card)) === 8, 'not reset')
+    assert((await visibleCount(card)) === 9, 'not reset')
   })
   await check('journal: view-transition names are unique on listing and article pages', async () => {
     for (const path of ['/', '/journal', '/journal/three-nights-on-a-klotok']) {

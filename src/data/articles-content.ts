@@ -2,6 +2,38 @@ import type { Article } from './articles';
 
 export const articles: Article[] = [
   {
+    slug: 'lake-toba-island-in-a-volcano',
+    title: 'Lake Toba: an island in a lake in a volcano',
+    dek: 'The largest crater lake on Earth is also the heart of Batak Toba culture. A short guide to what shaped it, and how to see it slowly.',
+    category: 'destinations',
+    date: '2026-11-04',
+    hero: 'toba-aerial',
+    destinations: ['lake-toba'],
+    body: [
+      { type: 'p', text: 'Around 74,000 years ago, a volcano in the highlands of northern Sumatra erupted with such force that it is counted among the largest eruptions known from the last few million years. Ash fell across South Asia. When the ground collapsed into the emptied chamber below, it left a caldera that slowly filled with water. Today that is Lake Toba: about a hundred kilometres long, around thirty wide and, in places, several hundred metres deep.' },
+      { type: 'p', text: 'Later, the floor of the caldera pushed upwards again, raising a block of land in the middle of the lake. That is Samosir, an island roughly the size of Singapore, sitting inside a lake that sits inside a volcano. It is where most visitors stay, and with good reason.' },
+      { type: 'h2', text: 'The Batak Toba' },
+      { type: 'p', text: 'The shores of the lake are the homeland of the Batak Toba, one of several Batak peoples of North Sumatra. Their traditional houses are unmistakable: raised on wooden posts, with huge saddle-shaped roofs that sweep up at both ends, and gables carved and painted in red, black and white. Fewer families live in them now, but many villages keep them, and new buildings often borrow the roofline.' },
+      { type: 'p', text: 'Most Batak Toba are Protestant Christians, the legacy of nineteenth-century missions, and church is the centre of village life on Sunday. Older traditions run alongside it. Family lineage, the marga, still shapes marriage and ceremony, and ulos cloth is given at every important moment: to a newborn, at a wedding, and to the dead.' },
+      { type: 'h2', text: 'What to see on Samosir' },
+      {
+        type: 'list',
+        items: [
+          'Tomok: the carved stone sarcophagi of the Sidabutar kings, watched over by stone figures.',
+          'Huta Siallagan in Ambarita: a walled village with stone chairs where elders once met in council.',
+          'The weaving villages near Pangururan, on the west coast, where ulos are still made on backstrap looms.',
+          'Bukit Holbung: grassy ridges with a view over the whole southern lake, best in the late afternoon.',
+        ],
+      },
+      { type: 'h2', text: 'Going slowly' },
+      { type: 'p', text: 'Toba rewards time more than effort. The lake sits around nine hundred metres above the sea, so the air is cool and the evenings are long. The best days are simple ones: a morning swim off a guesthouse jetty, a slow drive across Samosir’s uplands, a meal of grilled lake fish with andaliman, the citrus-scented Batak pepper that makes the tongue tingle.' },
+      { type: 'quote', text: 'It is the only place we know where you can stand on an island and look out at the inside of a volcano.' },
+      { type: 'p', text: 'The lake was declared a UNESCO Global Geopark in 2020, recognition of both its geology and the culture around it. The challenges are real too: water quality, fish farming and tourism pressure are all debated locally. Staying in family-run guesthouses, eating in local warung and buying ulos directly from weavers keeps more of what you spend in the communities around the lake.' },
+      { type: 'h2', text: 'Getting there' },
+      { type: 'p', text: 'The quickest route is a flight to Silangit, about an hour and a half by road from the ferry at Ajibata. Alternatively, fly to Medan and drive around five hours to Parapat. Ferries cross to Samosir throughout the day, and the last ones leave in the early evening.' },
+    ],
+  },
+  {
     slug: 'when-to-go-indonesia-by-season',
     title: 'When to go where: Indonesia, season by season',
     dek: 'The country spans three time zones and two hemispheres of weather. Here is how the seasons actually fall, island by island.',

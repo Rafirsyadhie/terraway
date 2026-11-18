@@ -23,7 +23,7 @@ to get in touch, and the contact details are clearly marked as demonstration dat
 | Contact | `/contact` | Demo email (mailto and copy), what to include, site-specific questions; no form |
 | Credits | `/credits` | Every photograph with its photographer |
 
-Content: 11 destinations across all 7 regions, 10 journeys with full itineraries, 5 experiences, 8 articles.
+Content: 12 destinations across all 7 regions, 12 journeys with full itineraries, 5 experiences, 9 articles.
 
 ## Getting started
 
@@ -134,8 +134,8 @@ npm run audit       # internal link and anchor integrity, axe-core accessibility
 These drive the locally installed Microsoft Edge through `playwright-core`. On another machine, change the
 `executablePath` in the scripts to a local Chrome or Edge. Results and screenshots go to `.evidence/` (gitignored).
 
-Latest run at the time of writing: all 38 routes clean at three viewports, 43/43 interaction checks passing, 0 axe
-violations on 74 page loads, 0 broken internal links, 62/62 photos resolving. Lab LCP and CLS were measured on an
+Latest run at the time of writing: all 42 routes clean at three viewports, 43/43 interaction checks passing, 0 axe
+violations on 82 page loads, 0 broken internal links, 69/69 photos resolving. Lab LCP and CLS were measured on an
 unthrottled local server and are indicative only; real-world Core Web Vitals need field data from a deployed site.
 
 ## Credits

@@ -94,6 +94,7 @@ export const experiences: Experience[] = [
       { name: 'Tana Toraja', destination: 'tana-toraja' },
       { name: 'Sumba', destination: 'sumba' },
       { name: 'Wae Rebo, Flores', destination: 'flores-highlands' },
+      { name: 'Lake Toba', destination: 'lake-toba' },
       { name: 'Ubud' },
       { name: 'Yogyakarta' },
     ],

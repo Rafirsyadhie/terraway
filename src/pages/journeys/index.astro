@@ -22,14 +22,14 @@ const experienceOptions = experiences.map((x) => ({ slug: x.slug, name: x.name }
 
 <BaseLayout
   title="Journeys"
-  description="Ten curated journeys across Indonesia with day-by-day itineraries, route maps and illustrative prices. Search and filter by destination, duration, budget, difficulty and experience."
+  description="Twelve curated journeys across Indonesia with day-by-day itineraries, route maps and illustrative prices. Search and filter by destination, duration, budget, difficulty and experience."
   navTone="overlay"
   ogPhoto="phinisi-sunset"
 >
   <PageHero
     kicker="Journeys"
     title="Every route, walked <em>first</em>"
-    lede="Ten journeys across Indonesia, each one travelled by our team and local partners before anyone else. Compare them by length, pace and price, then open one to see every day of it."
+    lede="Twelve journeys across Indonesia, each one travelled by our team and local partners before anyone else. Compare them by length, pace and price, then open one to see every day of it."
     photo="phinisi-sunset"
   />
 
@@ -314,7 +314,8 @@ const experienceOptions = experiences.map((x) => ({ slug: x.slug, name: x.name }
     /* Middle column steps down, following visible order after filtering. */
     .j-grid > :global([data-slot='1']),
     .j-grid > :global([data-slot='4']),
-    .j-grid > :global([data-slot='7']) {
+    .j-grid > :global([data-slot='7']),
+    .j-grid > :global([data-slot='10']) {
       margin-top: 3.5rem;
     }
   }

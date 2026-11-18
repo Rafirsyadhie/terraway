@@ -44,7 +44,7 @@ import DestinationCard from './DestinationCard.astro';
 
     <div class="explorer__empty" data-filter-empty hidden>
       <p class="display explorer__empty-title">Nothing matches that combination.</p>
-      <p>Try a different region or landscape, or clear the filters to see all eleven destinations. If you are looking for somewhere we do not list, we are happy to talk about it.</p>
+      <p>Try a different region or landscape, or clear the filters to see all twelve destinations. If you are looking for somewhere we do not list, we are happy to talk about it.</p>
       <div class="explorer__empty-actions">
         <button class="btn" type="button" data-filter-clear>Show all destinations</button>
         <a class="link" href="/contact">Get in Touch <span class="link__mark" aria-hidden="true"></span></a>
@@ -195,7 +195,8 @@ import DestinationCard from './DestinationCard.astro';
     }
 
     .explorer__grid > :global([data-slot='1']),
-    .explorer__grid > :global([data-slot='6']) {
+    .explorer__grid > :global([data-slot='6']),
+    .explorer__grid > :global([data-slot='11']) {
       grid-column: span 5;
       margin-top: 4rem;
     }

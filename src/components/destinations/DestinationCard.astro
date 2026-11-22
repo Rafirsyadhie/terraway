@@ -1,5 +1,5 @@
 ---
-import type { Destination } from '../../data/destinations';
+import { destinationSearchText, type Destination } from '../../data/destinations';
 import { categoryName, regionName } from '../../data/taxonomy';
 import { formatCoords } from '../../lib/geo';
 import Photo from '../common/Photo.astro';
@@ -22,7 +22,7 @@ interface Props {
 const { destination: d, shape = 'standard', sizes, headingLevel = 'h3', class: className, useHero = false, filterable = false, index } = Astro.props;
 const ratios = { wide: 3 / 2, tall: 4 / 5, square: 1, standard: 4 / 3 };
 const Heading = headingLevel;
-const searchText = [d.name, d.area, regionName(d.region), d.summary, d.intro, d.anchor, ...d.categories.map(categoryName)].join(' ').toLowerCase();
+const searchText = destinationSearchText(d);
 ---
 
 <article
@@ -32,6 +32,7 @@ const searchText = [d.name, d.area, regionName(d.region), d.summary, d.intro, d.
   data-f-category={filterable ? d.categories.join(' ') : undefined}
   data-search={filterable ? searchText : undefined}
   data-slot={index}
+  data-key={filterable ? d.slug : undefined}
 >
   <Photo name={useHero ? d.hero : d.card} sizes={sizes} ratio={ratios[shape]} zoom class="dest-card__photo" />
   <div class="dest-card__body">

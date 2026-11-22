@@ -70,6 +70,8 @@ for (const vp of vps) {
     // Scroll through once so lazy images load and reveal observers fire, then return to the top.
     await page.evaluate(async () => {
       // behavior "instant": the site uses smooth scrolling, which would let each step cancel the previous one.
+      // open disclosures too (itinerary days carry photographs), so their images are checked as well
+      document.querySelectorAll('details').forEach((d) => (d.open = true))
       for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight * 0.7) {
         window.scrollTo({ top: y, behavior: 'instant' })
         await new Promise((r) => setTimeout(r, 160))
@@ -77,6 +79,10 @@ for (const vp of vps) {
       window.scrollTo({ top: 0, behavior: 'instant' })
     })
     await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {})
+    // give images that are still decoding up to 10 s before judging them
+    await page
+      .waitForFunction(() => [...document.images].filter((i) => !i.closest('dialog') && i.checkVisibility()).every((i) => i.complete), null, { timeout: 10000 })
+      .catch(() => {})
     await page.waitForTimeout(700)
     const m = await page.evaluate(() => {
       // Leaflet tiles are sized by the map; the lightbox image is filled in on open. Neither ships in the HTML.
@@ -90,7 +96,11 @@ for (const vp of vps) {
           .slice(0, 4)
           .map((el) => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`),
         // The lightbox <img> has no src until it opens; only images that tried to load count.
-        brokenImages: imgs.filter((i) => i.getAttribute('src') && i.complete && i.naturalWidth === 0).map((i) => i.src.slice(0, 100)),
+        // any image on screen (not in the closed lightbox) that is empty, failed, or never finished loading
+        brokenImages: imgs
+          .filter((i) => !i.closest('dialog') && i.checkVisibility() && i.getBoundingClientRect().width > 1)
+          .filter((i) => !(i.currentSrc || i.getAttribute('src')) || !i.complete || i.naturalWidth === 0)
+          .map((i) => (i.currentSrc || i.src || 'no src').slice(0, 100)),
         imgsMissingDims: imgs.filter((i) => !i.getAttribute('width') || !i.getAttribute('height')).length,
         imgsMissingAlt: imgs.filter((i) => !i.hasAttribute('alt')).length,
         h1: document.querySelectorAll('h1').length,

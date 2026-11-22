@@ -1,17 +1,23 @@
 ---
+import SeasonStrip from '../../components/common/SeasonStrip.astro';
+import DifficultyMeter from '../../components/journeys/DifficultyMeter.astro';
 import Chapter from '../../components/common/Chapter.astro';
 import ClosingCta from '../../components/common/ClosingCta.astro';
 import Gallery from '../../components/common/Gallery.astro';
 import PageHero from '../../components/common/PageHero.astro';
 import RouteMap from '../../components/common/RouteMap.astro';
+import ElevationProfile from '../../components/journeys/ElevationProfile.astro';
 import Itinerary from '../../components/journeys/Itinerary.astro';
 import JourneyCard from '../../components/journeys/JourneyCard.astro';
 import { getDestination } from '../../data/destinations';
 import { getExperience } from '../../data/experiences';
 import { itineraries } from '../../data/itineraries';
-import { formatPrice, getJourney, journeys, type Journey } from '../../data/journeys';
+import { formatPrice, getJourney, journeys, seasonMonths, type Journey } from '../../data/journeys';
 import { difficulties, difficultyName } from '../../data/taxonomy';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { viewAround } from '../../lib/archipelago';
+import { formatCoords } from '../../lib/geo';
+import { photoPicker } from '../../lib/photos';
 
 export function getStaticPaths() {
   return journeys.map((j) => {
@@ -31,6 +37,21 @@ const xp = getExperience(j.experience);
 const related = it.related.map((s) => getJourney(s)!);
 const difficultyNote = difficulties.find((d) => d.slug === j.difficulty)!.note;
 const mapPoints = it.route.map((r) => ({ name: r.name, coords: r.coords, note: r.days, approx: r.approx }));
+
+// Photographs: the gallery shows every frame not already used by the hero; related journeys then take an unused one.
+const pick = photoPicker(j.hero);
+const dayPhotos = it.days.map((d) => (d.photo ? pick.take(d.photo) : undefined));
+const galleryPhotos = pick.takeAll(it.gallery);
+const relatedPhotos = related.map((r) => pick.take(r.card, r.hero, ...(itineraries[r.slug]?.gallery ?? [])) ?? r.card);
+const showGallery = galleryPhotos.length >= 2;
+const chapters = ['overview', 'route', 'itinerary', 'included', 'stays', ...(showGallery ? ['gallery'] : []), 'important', 'related'];
+const no = (id: string) => chapters.indexOf(id) + 1;
+
+// Closing panel: where this journey runs, at the scale of the region rather than the route.
+const routeCoords = it.route.map((r) => r.coords);
+const ctaView = viewAround(routeCoords, { pad: 90, minWidth: 380, aspect: 16 / 10 });
+const ctaPins = places.map((p) => ({ key: p.slug, name: p.name, coords: p.coords, emphasis: true }));
+const start = it.route[0];
 ---
 
 <BaseLayout title={j.title} description={j.summary} navTone="overlay" ogPhoto={j.hero}>
@@ -70,7 +91,7 @@ const mapPoints = it.route.map((r) => ({ name: r.name, coords: r.coords, note: r
           </div>
           <div>
             <dt>Difficulty</dt>
-            <dd>{difficultyName(j.difficulty)}<span class="quick__fine">{difficultyNote}</span></dd>
+            <dd><DifficultyMeter level={j.difficulty} tone="dark" />{difficultyName(j.difficulty)}<span class="quick__fine">{difficultyNote}</span></dd>
           </div>
           <div>
             <dt>Experience</dt>
@@ -78,7 +99,10 @@ const mapPoints = it.route.map((r) => ({ name: r.name, coords: r.coords, note: r
           </div>
           <div>
             <dt>Best season</dt>
-            <dd>{j.season}</dd>
+            <dd>
+              {j.season}
+              <SeasonStrip best={seasonMonths(j.season)} tone="dark" class="quick__season" />
+            </dd>
           </div>
           <div>
             <dt>Group size</dt>
@@ -95,7 +119,7 @@ const mapPoints = it.route.map((r) => ({ name: r.name, coords: r.coords, note: r
           <li><a href="#itinerary">Day by day</a></li>
           <li><a href="#included">What is included</a></li>
           <li><a href="#stays">Where you stay</a></li>
-          <li><a href="#gallery">Gallery</a></li>
+          {showGallery && <li><a href="#gallery">Gallery</a></li>}
           <li><a href="#know">Good to know</a></li>
         </ul>
       </nav>
@@ -103,7 +127,7 @@ const mapPoints = it.route.map((r) => ({ name: r.name, coords: r.coords, note: r
 
     <div class="jd__main">
       <section id="overview" class="jd__block" aria-labelledby="overview-title">
-        <Chapter no={1} label="Overview" />
+        <Chapter no={no('overview')} label="Overview" />
         <h2 id="overview-title" class="visually-hidden">Overview</h2>
         <p class="jd__lead display">{it.intro}</p>
         <div class="body-copy">
@@ -116,19 +140,24 @@ const mapPoints = it.route.map((r) => ({ name: r.name, coords: r.coords, note: r
       </section>
 
       <section id="route" class="jd__block" aria-labelledby="route-title">
-        <Chapter no={2} label="Route map" />
+        <Chapter no={no('route')} label="Route map" />
         <h2 id="route-title" class="display h-sub">The <em>route</em></h2>
         <RouteMap id={`${j.slug}-map`} points={mapPoints} mode="route" title={`Route of ${j.title}`} layout="stacked" />
+        {it.profile && (
+          <div class="jd__profile">
+            <ElevationProfile points={it.profile} title="Altitude along the way" />
+          </div>
+        )}
       </section>
 
       <section id="itinerary" class="jd__block" aria-labelledby="itinerary-title">
-        <Chapter no={3} label="Itinerary" />
+        <Chapter no={no('itinerary')} label="Itinerary" />
         <h2 id="itinerary-title" class="display h-sub">Day by <em>day</em></h2>
-        <Itinerary days={it.days} />
+        <Itinerary days={it.days} photos={dayPhotos} />
       </section>
 
       <section id="included" class="jd__block" aria-labelledby="included-title">
-        <Chapter no={4} label="Inclusions" />
+        <Chapter no={no('included')} label="Inclusions" />
         <h2 id="included-title" class="display h-sub">What is <em>included</em></h2>
         <div class="incl">
           <div>
@@ -147,15 +176,17 @@ const mapPoints = it.route.map((r) => ({ name: r.name, coords: r.coords, note: r
       </section>
 
       <section id="stays" class="jd__block" aria-labelledby="stays-title">
-        <Chapter no={5} label="Accommodation" />
+        <Chapter no={no('stays')} label="Accommodation" />
         <h2 id="stays-title" class="display h-sub">Where you <em>stay</em></h2>
         <ul class="stays" role="list">
           {
             it.stays.map((s) => (
               <li class="stays__item">
-                <p class="stays__nights">{s.nights}</p>
+                <p class="stays__nights">
+                  <span class="stays__count">{s.nights.split(' ')[0]}</span> {s.nights.split(' ').slice(1).join(' ')}
+                </p>
                 <h3 class="stays__name display">{s.name}</h3>
-                <p>{s.text}</p>
+                <p class="stays__text">{s.text}</p>
               </li>
             ))
           }
@@ -164,21 +195,25 @@ const mapPoints = it.route.map((r) => ({ name: r.name, coords: r.coords, note: r
     </div>
   </div>
 
-  <section id="gallery" class="section surface-alt" aria-labelledby="gallery-title">
-    <div class="container">
-      <div class="block-head">
-        <Chapter no={6} label="Gallery" />
-        <h2 id="gallery-title" class="display h-sub">Along the <em>way</em></h2>
-        <p class="meta">Select a photograph to see it larger. Use the arrow keys to move between them.</p>
-      </div>
-      <Gallery photos={it.gallery} id={`${j.slug}-gallery`} label={`Photographs from ${j.title}`} />
-    </div>
-  </section>
+  {
+    showGallery && (
+      <section id="gallery" class="section surface-alt" aria-labelledby="gallery-title">
+        <div class="container">
+          <div class="block-head">
+            <Chapter no={no('gallery')} label="Gallery" />
+            <h2 id="gallery-title" class="display h-sub">Along the <em>way</em></h2>
+            <p class="meta">Select a photograph to see it larger. Use the arrow keys to move between them.</p>
+          </div>
+          <Gallery photos={galleryPhotos} id={`${j.slug}-gallery`} label={`Photographs from ${j.title}`} />
+        </div>
+      </section>
+    )
+  }
 
   <section id="know" class="section" aria-labelledby="know-title">
     <div class="container know">
       <div class="block-head">
-        <Chapter no={7} label="Important information" />
+        <Chapter no={no('important')} label="Important information" />
         <h2 id="know-title" class="display h-sub">Good to <em>know</em></h2>
       </div>
       <ul class="know__list" role="list">
@@ -198,19 +233,25 @@ const mapPoints = it.route.map((r) => ({ name: r.name, coords: r.coords, note: r
     <div class="container">
       <div class="block-head block-head--row">
         <div>
-          <Chapter no={8} label="Related journeys" />
+          <Chapter no={no('related')} label="Related journeys" />
           <h2 id="related-title" class="display h-sub">You might <em>also</em> like</h2>
         </div>
         <a class="link" href="/journeys">All journeys <span class="link__mark" aria-hidden="true"></span></a>
       </div>
       <div class="related">
-        {related.map((r) => <JourneyCard journey={r} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" shape="standard" />)}
+        {related.map((r, i) => <JourneyCard journey={r} photo={relatedPhotos[i]} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" shape="standard" />)}
       </div>
     </div>
   </section>
 
   <ClosingCta
-    photo={it.gallery[1] ?? j.hero}
+    map={{
+      pins: ctaPins,
+      routes: [routeCoords],
+      view: ctaView,
+      label: `Map of the region around ${j.title}, with its route drawn as a dashed line`,
+      caption: `Starts at ${start.name} · ${formatCoords(start.coords)} · ${j.days} days`,
+    }}
     title="Shall we <em>talk</em> about it?"
     text="Tell us roughly when you would like to go and who is travelling. We will reply with honest advice on timing, pace and whether this journey is the right fit."
     primary={{ href: '/contact', label: 'Get in Touch' }}
@@ -451,30 +492,54 @@ const mapPoints = it.route.map((r) => ({ name: r.name, coords: r.coords, note: r
   }
 
   /* ---------- Stays ---------- */
+  /* A ruled ledger, nights set as large italic figures, so any number of stays reads cleanly (no orphan cards). */
+  .quick :global(.quick__season) {
+    margin-top: 0.6rem;
+  }
+
+  .jd__profile {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
   .stays {
     display: grid;
-    gap: 1.25rem;
+    border-top: 1px solid var(--border);
   }
 
   .stays__item {
     display: grid;
-    gap: 0.35rem;
-    padding: 1.5rem;
-    border: 1px solid var(--border);
-    background: var(--surface-card);
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    column-gap: 1.25rem;
+    row-gap: 0.35rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--border);
   }
 
   .stays__nights {
+    grid-row: span 2;
+    display: grid;
+    align-content: start;
     font-size: var(--step--1);
     font-weight: 600;
     color: var(--text-accent-strong);
+  }
+
+  .stays__count {
+    font-family: var(--font-display);
+    font-size: var(--step-4);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1;
   }
 
   .stays__name {
     font-size: var(--step-2);
   }
 
-  .stays__item > p:last-child {
+  .stays__text {
+    grid-column: 2;
     color: var(--text-secondary);
   }
 
@@ -517,9 +582,6 @@ const mapPoints = it.route.map((r) => ({ name: r.name, coords: r.coords, note: r
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .stays {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 
   @media (min-width: 64rem) {

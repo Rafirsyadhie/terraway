@@ -3,6 +3,7 @@
  * Featured journeys strung along the route line, the site's identity motif:
  * a dashed clay line with a stop for each journey, the same mark the itinerary and maps use.
  */
+import DifficultyMeter from '../journeys/DifficultyMeter.astro';
 import { getDestination } from '../../data/destinations';
 import { formatPrice, journeys } from '../../data/journeys';
 import { difficultyName } from '../../data/taxonomy';
@@ -42,7 +43,7 @@ const featured = journeys.filter((j) => j.featured);
                   <p class="route__summary">{j.summary}</p>
                   <dl class="route__facts">
                     <div><dt>Duration</dt><dd>{j.days} days</dd></div>
-                    <div><dt>Difficulty</dt><dd>{difficultyName(j.difficulty)}</dd></div>
+                    <div><dt>Difficulty</dt><dd><DifficultyMeter level={j.difficulty} tone="dark" />{difficultyName(j.difficulty)}</dd></div>
                     <div><dt>From</dt><dd>{formatPrice(j.priceFrom)}<span class="visually-hidden">, illustrative price</span></dd></div>
                   </dl>
                 </div>

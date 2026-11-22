@@ -1,0 +1,302 @@
+---
+/**
+ * The archipelago, drawn in the site's own palette: one shared outline (public/maps/archipelago.svg, referenced with
+ * <use> so it is downloaded once and cached), HTML pins positioned by percentage, optional dashed route lines and
+ * region names. No tiles, no script.
+ *
+ * Interactive maps are a mouse shortcut to links that also exist in a list on the page, so their pins stay out of the
+ * tab order and the drawing is hidden from assistive technology; static maps are a single labelled image.
+ */
+import { FULL_VIEW, MAP_SRC, percent, regionLabels, routePath, type MapPin, type ViewBox } from '../../lib/archipelago';
+import type { LatLng } from '../../lib/geo';
+
+interface Props {
+  pins: MapPin[];
+  routes?: LatLng[][];
+  view?: ViewBox;
+  tone?: 'light' | 'dark';
+  /** which pin names are always visible; the rest show on hover */
+  labels?: 'hover' | 'emphasis' | 'always';
+  regions?: boolean;
+  /** accessible description of the whole drawing (static maps) */
+  label: string;
+  interactive?: boolean;
+  class?: string;
+  id?: string;
+}
+
+const {
+  pins,
+  routes = [],
+  view = FULL_VIEW,
+  tone = 'light',
+  labels = 'hover',
+  regions = false,
+  label,
+  interactive = false,
+  class: className,
+  id,
+} = Astro.props;
+
+const u = view.w / 1000; // stroke and dash lengths follow the zoom, so a close-up does not draw hairlines
+const visibleRegions = regions
+  ? regionLabels
+      .map((r) => ({ ...r, pos: percent(r.coords, view) }))
+      .filter((r) => parseFloat(r.pos.left) > 2 && parseFloat(r.pos.left) < 96 && parseFloat(r.pos.top) > 2 && parseFloat(r.pos.top) < 98)
+  : [];
+const placed = pins.map((p) => {
+  const pos = percent(p.coords, view);
+  return { ...p, pos, x: parseFloat(pos.left), y: parseFloat(pos.top), flip: parseFloat(pos.left) > 78 };
+});
+// Visible labels run to the right of their pin; when another labelled pin sits just to the right on the same line,
+// this label moves to the left side so the two never overlap.
+const labelled = (p: (typeof placed)[number]) => labels === 'always' || (labels === 'emphasis' && p.emphasis);
+for (const p of placed) {
+  if (!labelled(p) || p.x < 22) continue;
+  if (placed.some((q) => q !== p && labelled(q) && q.x > p.x && q.x - p.x < 26 && Math.abs(q.y - p.y) < 9)) p.flip = true;
+}
+---
+
+<div
+  class:list={['amap', `amap--${tone}`, `amap--labels-${labels}`, { 'amap--interactive': interactive }, className]}
+  id={id}
+  style={`aspect-ratio: ${view.w} / ${view.h}`}
+  role={interactive ? undefined : 'img'}
+  aria-label={interactive ? undefined : label}
+  aria-hidden={interactive ? 'true' : undefined}
+  data-amap
+>
+  <svg class="amap__land" viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} aria-hidden="true" focusable="false">
+    <use href={`${MAP_SRC}#neighbours`} class="amap__neighbours" />
+    <use href={`${MAP_SRC}#indonesia`} class="amap__indonesia" />
+    {
+      routes.map((r) => (
+        <path
+          d={routePath(r)}
+          class="amap__route"
+          style={`stroke-width: ${(1.5 * u).toFixed(2)}; stroke-dasharray: ${(5 * u).toFixed(2)} ${(4 * u).toFixed(2)}`}
+        />
+      ))
+    }
+  </svg>
+
+  {
+    visibleRegions.map((r) => (
+      <span class="amap__region" style={`left: ${r.pos.left}; top: ${r.pos.top}`} aria-hidden="true">
+        {r.name}
+      </span>
+    ))
+  }
+
+  <ul class="amap__pins" role="list">
+    {
+      placed.map((p) => (
+        <li
+          class:list={['amap__pin', { 'is-emphasis': p.emphasis, 'is-flip': p.flip }]}
+          style={`left: ${p.pos.left}; top: ${p.pos.top}`}
+          data-pin={p.key}
+          {...(p.attrs ?? {})}
+        >
+          {p.href && interactive ? (
+            <a class="amap__hit" href={p.href} tabindex="-1">
+              <span class="amap__dot" />
+              <span class="amap__name">{p.name}</span>
+            </a>
+          ) : (
+            <span class="amap__hit">
+              <span class="amap__dot" />
+              <span class="amap__name">{p.name}</span>
+            </span>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .amap {
+    --land: #ddd3be;
+    --land-far: #ebe5d7;
+    --pin: var(--clay);
+    --pin-ring: var(--ivory);
+    --pin-ink: var(--text-primary);
+    --region-ink: var(--text-muted);
+    position: relative;
+    width: 100%;
+    container-type: inline-size;
+  }
+
+  .amap--dark {
+    --land: #3b4f41;
+    --land-far: #31443a;
+    --pin: #d99a73;
+    --pin-ring: var(--forest);
+    --pin-ink: var(--ivory);
+    --region-ink: #8d9a8c;
+  }
+
+  .amap__land {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .amap__indonesia {
+    fill: var(--land);
+  }
+
+  .amap__neighbours {
+    fill: var(--land-far);
+  }
+
+  .amap__route {
+    fill: none;
+    stroke: var(--pin);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .amap__region {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(0.75rem, 1.15cqi, 1rem);
+    color: var(--region-ink);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .amap__pins {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    pointer-events: none;
+  }
+
+  .amap__pin {
+    position: absolute;
+    width: 0;
+    height: 0;
+    transition: opacity var(--dur-hover) var(--ease-out);
+  }
+
+  .amap__hit {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    transform: translate(-0.875rem, -50%);
+    padding: 0.4rem;
+    color: var(--pin-ink);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .amap--interactive .amap__hit {
+    pointer-events: auto;
+  }
+
+  .amap__pin.is-flip .amap__hit {
+    flex-direction: row-reverse;
+    transform: translate(calc(-100% + 0.875rem), -50%);
+  }
+
+  .amap__dot {
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin: 0.0625rem;
+    border-radius: 50%;
+    background: var(--pin);
+    box-shadow: 0 0 0 2px var(--pin-ring);
+    transition: transform var(--dur-hover) var(--ease-out);
+  }
+
+  .amap__pin.is-emphasis .amap__dot {
+    width: 0.75rem;
+    height: 0.75rem;
+    margin: 0;
+    background: var(--pin-ring);
+    box-shadow:
+      inset 0 0 0 3px var(--pin),
+      0 0 0 2px var(--pin-ring);
+  }
+
+  .amap__name {
+    padding: 0.15rem 0.45rem;
+    border-radius: var(--radius-control);
+    background: var(--pin-ring);
+    font-size: var(--step--1);
+    font-weight: 600;
+    line-height: 1.3;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity var(--dur-hover) var(--ease-out),
+      transform var(--dur-hover) var(--ease-out);
+  }
+
+  .amap__pin.is-flip .amap__name {
+    transform: translateX(4px);
+  }
+
+  .amap--labels-always .amap__name,
+  .amap--labels-emphasis .is-emphasis .amap__name,
+  .amap__pin.is-active .amap__name,
+  .amap__hit:hover .amap__name {
+    opacity: 1;
+    transform: none;
+  }
+
+  .amap__pin.is-active,
+  .amap__pin:has(.amap__hit:hover) {
+    z-index: 2;
+  }
+
+  .amap__pin.is-active .amap__dot,
+  .amap__hit:hover .amap__dot {
+    transform: scale(1.35);
+  }
+
+  /* Filtered out by the list controls: stays on the map for orientation, but recedes. */
+  .amap__pin[data-filtered-out] {
+    opacity: 0.22;
+  }
+
+  .amap__pin[data-filtered-out] .amap__hit {
+    pointer-events: none;
+  }
+
+  @media (max-width: 47.99rem) {
+    /* Pins sit too close together to tap reliably at this size; the list below carries the links. */
+    .amap--interactive .amap__hit {
+      pointer-events: none;
+    }
+
+    .amap__region {
+      display: none;
+    }
+
+    .amap__dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      box-shadow: 0 0 0 1.5px var(--pin-ring);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .amap__dot,
+    .amap__name,
+    .amap__pin {
+      transition: none;
+    }
+  }
+</style>

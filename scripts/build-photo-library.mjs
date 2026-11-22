@@ -3,6 +3,8 @@
 // A caption only names a place when the Unsplash page confirms it (location field, description or tags) or the
 // subject is unmistakable; otherwise it describes the subject without claiming a specific spot.
 // Pixel dimensions come from the imgix metadata endpoint (?fm=json), so width/height attributes stay exact.
+// A muted dominant colour comes from the palette endpoint (?palette=json); photo frames are painted with it, so a
+// frame shows the photograph's own tone, never an empty box, while the image is still on its way.
 //   node scripts/build-photo-library.mjs
 import { writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -78,6 +80,14 @@ toba-hills|1642762428067-7ef09dee28f7|a-lush-green-hillside-covered-in-lush-gree
 toba-mist|1724909627713-866347d7d00e|the-sun-shines-through-the-clouds-over-the-mountains-R5SStAMa7AI|supardi sinaga|Morning light over the hills around Lake Toba
 toba-boats|1623692267429-45330c42bbd9|red-and-white-boat-on-sea-under-blue-sky-during-daytime-SjxtHrNdo9A|ari anhari harahap|Ferries crossing Lake Toba
 craft-phinisi|1788332035200-2f564536abb0|people-working-on-wooden-boat-hull-wnfJ2XO_pbI|Ismail Nv|Shipwrights working on the hull of a phinisi
+waka-path|1614601182916-b55eefa2460a|V-sDH-jR0OA|Benjamin L. Jones|A path through the palms on a Wakatobi island
+waka-school|1602144586285-6495e9ec81e0|fu9tbjYPCpo|Benjamin L. Jones|A school of fish under the surface light, Wakatobi
+rinjani-camp|1587008023164-48a9f88771c3|IUEF6umjaI4|Monteverdo Barnsley|Tents at the Pelawangan crater rim camp, Rinjani
+rinjani-summit-view|1698267703889-06c41f9acba5|igX4iPNC4_A|Joshua Kettle|The Rinjani caldera from the summit at first light
+flores-kelimutu-cliff|1786101781735-56794d377e31|CHmsyE58k44|ELISA KERSCHBAUMER|A Kelimutu crater lake below its cliff wall
+klotok-river|1529686260016-2304e4e4a986|pkZmtHIDALw|Víctor Vázquez|A klotok moored on a forest river in Kalimantan
+ambon-bay|1688281408627-f1aeaf7e7887|EtW4XSDUk0s|The Ian|Ambon Bay at low tide, Maluku
+ambon-hills|1687958129750-fa7d1618c905|Z-hIcpWDo-0|The Ian|Forested hills falling to the sea at Ambon, Maluku
 `
   .trim()
   .split('\n')
@@ -90,8 +100,11 @@ for (const [key, id, slug, name, caption] of picks) {
   const rotated = [5, 6, 7, 8].includes(meta.Orientation)
   const width = rotated ? meta.PixelHeight : meta.PixelWidth
   const height = rotated ? meta.PixelWidth : meta.PixelHeight
-  out[key] = { id, width, height, caption, credit: { name, url: `https://unsplash.com/photos/${slug}` } }
-  console.log(key.padEnd(24), `${width}x${height}`)
+  const palette = await (await fetch(`https://images.unsplash.com/photo-${id}?palette=json&colors=4`)).json()
+  const d = palette.dominant_colors ?? {}
+  const color = (d.muted ?? d.muted_dark ?? d.vibrant ?? palette.colors?.[0])?.hex ?? '#d9d0bd'
+  out[key] = { id, width, height, color, caption, credit: { name, url: `https://unsplash.com/photos/${slug}` } }
+  console.log(key.padEnd(24), `${width}x${height}`, color)
 }
 writeFileSync(path.resolve(import.meta.dirname, '..', 'src', 'data', 'photos.json'), `${JSON.stringify(out, null, 2)}\n`)
 console.log(`wrote ${Object.keys(out).length} photos`)

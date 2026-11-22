@@ -4,6 +4,7 @@
 // 2. Accessibility: axe-core (WCAG 2.1 A/AA rules, including colour contrast) on every page, desktop and mobile.
 // 3. Lab performance: LCP and CLS per page on an unthrottled local server (indicative only, not field data).
 // 4. Photo library: every photograph URL in src/data/photos.json resolves on the Unsplash CDN.
+// 5. Photo repeats: no photograph appears in two places on the same built page (src/lib/photos.ts photoPicker).
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
@@ -27,7 +28,7 @@ function discover(dir, prefix = '') {
 }
 const routes = discover(path.join(root, 'dist')).sort()
 const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' })
-const report = { links: [], axe: [], perf: [], photos: [] }
+const report = { links: [], axe: [], perf: [], photos: [], repeats: [] }
 let failures = 0
 
 // ---------- 1. Links ----------
@@ -132,6 +133,28 @@ for (const [key, p] of Object.entries(photos)) {
   }
 }
 console.log(`photos: ${report.photos.filter((p) => p.status === 200).length}/${report.photos.length} resolve`)
+
+// ---------- 5. Photo repeats ----------
+// Read from the built HTML. Lightbox data (inside <script>) is ignored, as is the desktop-only half of a responsive
+// pair (sizes ending in "1px"), which is never on screen together with its mobile twin.
+{
+  const keyById = Object.fromEntries(Object.entries(photos).map(([k, v]) => [v.id, k]))
+  for (const route of routes) {
+    const html = readFileSync(path.join(root, 'dist', route, 'index.html'), 'utf8').replace(/<script[\s\S]*?<\/script>/g, '')
+    const counts = {}
+    for (const m of html.matchAll(/<img[^>]*?\ssrc="https:\/\/images\.unsplash\.com\/photo-([0-9a-f-]+)\?[^>]*>/g)) {
+      if (/sizes="[^"]*,\s*1px"/.test(m[0])) continue
+      counts[m[1]] = (counts[m[1]] ?? 0) + 1
+    }
+    for (const [id, n] of Object.entries(counts)) {
+      if (n < 2) continue
+      failures++
+      report.repeats.push({ route, photo: keyById[id] ?? id, times: n })
+      console.log(`REPEAT ${route}: ${keyById[id] ?? id} x${n}`)
+    }
+  }
+  console.log(`repeats: ${report.repeats.length ? report.repeats.length + ' photo(s) shown twice on a page' : 'no photo shown twice on any page'}`)
+}
 
 writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2))
 await browser.close()

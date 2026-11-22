@@ -23,6 +23,13 @@ interface Props {
   quality?: number;
   /** view-transition-name for a shared-element morph between pages (must be unique on the page) */
   transitionName?: string;
+  /** focal-point zoom for the crop (imgix fp-z); 1 = none */
+  cropZoom?: number;
+  /**
+   * Art direction: a different crop of the same photograph per media query, first match wins.
+   * Used where the frame is cropped by CSS (full-bleed heroes) and the default crop loses the subject.
+   */
+  art?: { media: string; ratio: number; focus: [number, number]; zoom?: number; sizes?: string }[];
 }
 
 const {
@@ -38,6 +45,8 @@ const {
   maxWidth,
   quality,
   transitionName,
+  cropZoom,
+  art = [],
 } = Astro.props;
 
 const photo = getPhoto(name);
@@ -45,26 +54,60 @@ const r = ratio ?? photo.width / photo.height;
 const baseWidth = 1280;
 const width = baseWidth;
 const height = Math.round(baseWidth / r);
-const src = photoUrl(photo, { width: Math.min(1280, photo.width), ratio, focus, quality });
-const srcset = photoSrcset(photo, { ratio, focus, maxWidth, quality });
+const src = photoUrl(photo, { width: Math.min(1280, photo.width), ratio, focus, quality, zoom: cropZoom });
+const srcset = photoSrcset(photo, { ratio, focus, maxWidth, quality, zoom: cropZoom });
+const sources = art.map((a) => ({
+  media: a.media,
+  sizes: a.sizes ?? sizes,
+  srcset: photoSrcset(photo, { ratio: a.ratio, focus: a.focus, zoom: a.zoom, maxWidth, quality }),
+  width: baseWidth,
+  height: Math.round(baseWidth / a.ratio),
+}));
 ---
 
 <div class:list={['photo-frame', className]}>
   <div
     class:list={['photo', { 'photo--zoom': zoom }]}
-    style={`aspect-ratio: ${r.toFixed(4)}${transitionName ? `; view-transition-name: ${transitionName}` : ''}`}
+    style={`aspect-ratio: ${r.toFixed(4)}${photo.color ? `; background-color: ${photo.color}` : ''}${transitionName ? `; view-transition-name: ${transitionName}` : ''}`}
     data-parallax={parallax ? '' : undefined}
   >
-    <img
-      src={src}
-      srcset={srcset}
-      sizes={sizes}
-      width={width}
-      height={height}
-      alt={alt ?? photo.caption}
-      loading={priority ? 'eager' : 'lazy'}
-      decoding={priority ? 'sync' : 'async'}
-      fetchpriority={priority ? 'high' : 'auto'}
-    />
+    {
+      sources.length > 0 ? (
+        <picture>
+          {sources.map((s) => (
+            <source media={s.media} srcset={s.srcset} sizes={s.sizes} width={s.width} height={s.height} />
+          ))}
+          <img
+            src={src}
+            srcset={srcset}
+            sizes={sizes}
+            width={width}
+            height={height}
+            alt={alt ?? photo.caption}
+            loading={priority ? 'eager' : 'lazy'}
+            decoding={priority ? 'sync' : 'async'}
+            fetchpriority={priority ? 'high' : 'auto'}
+          />
+        </picture>
+      ) : (
+        <img
+          src={src}
+          srcset={srcset}
+          sizes={sizes}
+          width={width}
+          height={height}
+          alt={alt ?? photo.caption}
+          loading={priority ? 'eager' : 'lazy'}
+          decoding={priority ? 'sync' : 'async'}
+          fetchpriority={priority ? 'high' : 'auto'}
+        />
+      )
+    }
   </div>
 </div>
+
+<style>
+  picture {
+    display: contents;
+  }
+</style>

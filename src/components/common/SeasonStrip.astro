@@ -1,0 +1,134 @@
+---
+/**
+ * Twelve months as a strip of cells: best months filled in clay, "also good" months half-filled, closed months
+ * struck through. It illustrates a best-time line that is always printed beside it, so the cells are decorative;
+ * a short visually hidden sentence repeats the months for screen readers.
+ */
+interface Props {
+  best: number[];
+  good?: number[];
+  closed?: number[];
+  tone?: 'light' | 'dark';
+  /** show the key under the strip */
+  legend?: boolean;
+  class?: string;
+}
+
+const { best, good = [], closed = [], tone = 'light', legend = false, class: className } = Astro.props;
+const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const state = (m: number) => (best.includes(m) ? 'best' : closed.includes(m) ? 'closed' : good.includes(m) ? 'good' : 'off');
+const list = (ms: number[]) => ms.map((m) => NAMES[m - 1]).join(', ');
+const spoken = [`Best months: ${list(best)}.`, good.length ? `Also good: ${list(good)}.` : '', closed.length ? `Closed: ${list(closed)}.` : '']
+  .filter(Boolean)
+  .join(' ');
+---
+
+<div class:list={['season', `season--${tone}`, className]}>
+  <ol class="season__months" role="list" aria-hidden="true">
+    {
+      NAMES.map((n, i) => (
+        <li class:list={['season__m', `is-${state(i + 1)}`]} title={`${n}: ${state(i + 1) === 'off' ? 'outside the best window' : state(i + 1)}`}>
+          <span>{n[0]}</span>
+        </li>
+      ))
+    }
+  </ol>
+  <p class="visually-hidden">{spoken}</p>
+  {
+    legend && (
+      <p class="season__legend" aria-hidden="true">
+        <span class="season__key is-best">Best</span>
+        {good.length > 0 && <span class="season__key is-good">Also good</span>}
+        {closed.length > 0 && <span class="season__key is-closed">Closed</span>}
+      </p>
+    )
+  }
+</div>
+
+<style>
+  .season {
+    --on: var(--accent-fill); /* ivory initials on it pass AA (5.7:1) */
+    --off: var(--border);
+    --ink: var(--text-secondary);
+    --ink-on: var(--ivory);
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .season--dark {
+    --on: var(--text-accent-on-dark);
+    --off: var(--border-dark);
+    --ink: var(--text-inverse-muted);
+    --ink-on: var(--forest-deep);
+  }
+
+  .season__months {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .season__m {
+    display: grid;
+    place-items: center;
+    height: 1.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: transparent;
+    box-shadow: inset 0 -2px 0 var(--off);
+  }
+
+  .season__m.is-best {
+    background: var(--on);
+    color: var(--ink-on);
+    box-shadow: none;
+  }
+
+  .season__m.is-good {
+    background: linear-gradient(to top, var(--on) 0 35%, transparent 35%);
+    box-shadow: none;
+  }
+
+  .season__m.is-closed span {
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+
+  .season__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    font-size: 0.75rem;
+    color: var(--ink);
+  }
+
+  .season__key {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .season__key::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .season__key.is-best::before {
+    background: var(--on);
+  }
+
+  .season__key.is-good::before {
+    background: linear-gradient(to top, var(--on) 0 35%, transparent 35%);
+    box-shadow: inset 0 0 0 1px var(--off);
+  }
+
+  .season__key.is-closed::before {
+    box-shadow: inset 0 -2px 0 var(--off);
+    background: repeating-linear-gradient(135deg, var(--off) 0 1px, transparent 1px 4px);
+  }
+</style>

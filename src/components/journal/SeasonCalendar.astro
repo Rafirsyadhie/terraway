@@ -1,0 +1,159 @@
+---
+/**
+ * Every destination against the twelve months, as a real table: one row per place, one column per month.
+ * Cells carry their meaning as text for screen readers ("best", "good", "closed") and as colour on screen.
+ * Built from the same months data as the strips on the destination pages, so the two can never disagree.
+ */
+import { destinations } from '../../data/destinations';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const rows = destinations.map((d) => ({
+  slug: d.slug,
+  name: d.name,
+  cells: MONTHS.map((_, i) => {
+    const m = i + 1;
+    if (d.months.best.includes(m)) return 'best';
+    if (d.months.closed?.includes(m)) return 'closed';
+    if (d.months.good?.includes(m)) return 'good';
+    return 'off';
+  }),
+}));
+const words: Record<string, string> = { best: 'Best', good: 'Also good', closed: 'Closed', off: 'Not ideal' };
+---
+
+<figure class="cal">
+  <div class="cal__scroll">
+    <table class="cal__table">
+      <caption class="cal__caption">Best months, place by place</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="cal__corner">Destination</th>
+          {MONTHS.map((m) => <th scope="col" class="cal__month">{m}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              <th scope="row" class="cal__place">
+                <a href={`/destinations/${r.slug}`}>{r.name}</a>
+              </th>
+              {r.cells.map((c) => (
+                <td class:list={['cal__cell', `is-${c}`]}>
+                  <span class="visually-hidden">{words[c]}</span>
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <figcaption class="cal__key" aria-hidden="true">
+    <span class="cal__k is-best">Best</span>
+    <span class="cal__k is-good">Also good</span>
+    <span class="cal__k is-closed">Closed</span>
+  </figcaption>
+</figure>
+
+<style>
+  .cal {
+    margin: 2.5rem 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .cal__scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .cal__table {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: separate;
+    border-spacing: 2px;
+    font-size: var(--step--1);
+  }
+
+  .cal__caption {
+    text-align: left;
+    padding-bottom: 0.75rem;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--text-primary);
+  }
+
+  .cal__corner,
+  .cal__month {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-align: center;
+    padding-bottom: 0.3rem;
+  }
+
+  .cal__corner {
+    text-align: left;
+  }
+
+  .cal__place {
+    padding-right: 0.75rem;
+    text-align: left;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .cal__place a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .cal__place a:hover {
+    color: var(--text-accent-strong);
+    text-decoration: underline;
+  }
+
+  .cal__cell {
+    height: 1.6rem;
+    box-shadow: inset 0 -2px 0 var(--border);
+  }
+
+  .cal__cell.is-best,
+  .cal__k.is-best::before {
+    background: var(--clay);
+    box-shadow: none;
+  }
+
+  .cal__cell.is-good,
+  .cal__k.is-good::before {
+    background: linear-gradient(to top, var(--clay) 0 35%, transparent 35%);
+    box-shadow: none;
+  }
+
+  .cal__cell.is-closed,
+  .cal__k.is-closed::before {
+    background: repeating-linear-gradient(135deg, var(--border-strong) 0 1px, transparent 1px 5px);
+  }
+
+  .cal__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+  }
+
+  .cal__k {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .cal__k::before {
+    content: '';
+    width: 0.85rem;
+    height: 0.85rem;
+    box-shadow: inset 0 0 0 1px var(--border);
+  }
+</style>

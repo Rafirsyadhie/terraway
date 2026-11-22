@@ -1,5 +1,8 @@
 ---
 import type { PhotoKey } from '../../lib/photos';
+import type { MapPin, ViewBox } from '../../lib/archipelago';
+import type { LatLng } from '../../lib/geo';
+import ArchipelagoMap from './ArchipelagoMap.astro';
 import Photo from './Photo.astro';
 
 interface Action {
@@ -8,7 +11,13 @@ interface Action {
 }
 
 interface Props {
-  photo: PhotoKey;
+  /** full-bleed photograph behind the text */
+  photo?: PhotoKey;
+  /**
+   * Or: the archipelago with this page's place marked. Used on destination and journey pages, where every
+   * photograph of the place is already on the page and the useful last word is where it sits in Indonesia.
+   */
+  map?: { pins: MapPin[]; routes?: LatLng[][]; view?: ViewBox; label: string; caption: string };
   title: string;
   text: string;
   primary: Action;
@@ -16,20 +25,34 @@ interface Props {
   focus?: [number, number];
 }
 
-const { photo, title, text, primary, secondary, focus } = Astro.props;
+const { photo, map, title, text, primary, secondary, focus } = Astro.props;
 ---
 
-<section class="cta on-photo" aria-labelledby="closing-cta-title">
-  <div class="cta__media" aria-hidden="true">
-    <Photo name={photo} sizes="100vw" alt="" focus={focus} parallax maxWidth={2560} />
-  </div>
+<section class:list={['cta', map ? 'cta--map on-dark' : 'on-photo']} aria-labelledby="closing-cta-title">
+  {
+    photo && !map && (
+      <div class="cta__media" aria-hidden="true">
+        <Photo name={photo} sizes="100vw" alt="" focus={focus} parallax maxWidth={2560} />
+      </div>
+    )
+  }
   <div class="cta__content container">
-    <h2 id="closing-cta-title" class="display h-section cta__title" set:html={title} data-reveal />
-    <p class="cta__text" data-reveal style="--reveal-delay: 80ms">{text}</p>
-    <div class="cta__actions" data-reveal style="--reveal-delay: 160ms">
-      <a class="btn btn--accent" href={primary.href}>{primary.label}</a>
-      {secondary && <a class="btn btn--ghost" href={secondary.href}>{secondary.label}</a>}
+    <div class="cta__copy">
+      <h2 id="closing-cta-title" class="display h-section cta__title" set:html={title} data-reveal />
+      <p class="cta__text" data-reveal style="--reveal-delay: 80ms">{text}</p>
+      <div class="cta__actions" data-reveal style="--reveal-delay: 160ms">
+        <a class="btn btn--accent" href={primary.href}>{primary.label}</a>
+        {secondary && <a class="btn btn--ghost" href={secondary.href}>{secondary.label}</a>}
+      </div>
     </div>
+    {
+      map && (
+        <figure class="cta__map" data-reveal style="--reveal-delay: 120ms">
+          <ArchipelagoMap pins={map.pins} routes={map.routes} view={map.view} regions={!map.view} tone="dark" labels="emphasis" label={map.label} />
+          <figcaption class="cta__caption">{map.caption}</figcaption>
+        </figure>
+      )
+    }
   </div>
 </section>
 
@@ -67,8 +90,47 @@ const { photo, title, text, primary, secondary, focus } = Astro.props;
 
   .cta__content {
     display: grid;
-    gap: 1.25rem;
+    gap: 3rem;
     padding-block: var(--section-space);
+  }
+
+  .cta__copy {
+    display: grid;
+    gap: 1.25rem;
+    align-content: center;
+  }
+
+  /* ---------- Map variant: a forest panel, the place marked on the archipelago ---------- */
+
+  .cta--map {
+    min-height: 0;
+    background: var(--forest);
+  }
+
+  .cta--map::before {
+    display: none;
+  }
+
+  .cta__map {
+    margin: 0;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .cta__caption {
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border-dark);
+    font-size: var(--step--1);
+    color: var(--text-inverse-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (min-width: 64rem) {
+    .cta--map .cta__content {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: 4rem;
+      align-items: center;
+    }
   }
 
   .cta__title {
@@ -87,5 +149,12 @@ const { photo, title, text, primary, secondary, focus } = Astro.props;
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 0.5rem;
+  }
+
+  @media (max-width: 47.99rem) {
+    .cta__actions {
+      display: grid;
+      max-width: 22rem;
+    }
   }
 </style>

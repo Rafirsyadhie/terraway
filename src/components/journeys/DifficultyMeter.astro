@@ -1,0 +1,59 @@
+---
+/**
+ * Difficulty as three rising peaks, filled up to the level. Decorative: the level name always sits next to it
+ * as text, so the drawing is hidden from assistive technology.
+ */
+import { difficulties, type DifficultySlug } from '../../data/taxonomy';
+
+interface Props {
+  level: DifficultySlug;
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+
+const { level, tone = 'light', class: className } = Astro.props;
+const filled = difficulties.findIndex((d) => d.slug === level) + 1;
+const peaks = [
+  { x: 0, w: 9, h: 6 },
+  { x: 8, w: 11, h: 9 },
+  { x: 18, w: 13, h: 12 },
+];
+---
+
+<svg class:list={['peaks', `peaks--${tone}`, className]} width="31" height="12" viewBox="0 0 31 12" aria-hidden="true" focusable="false">
+  {
+    peaks.map((p, i) => (
+      <path d={`M${p.x} 12 L${p.x + p.w / 2} ${12 - p.h} L${p.x + p.w} 12 Z`} class:list={['peaks__peak', { 'is-on': i < filled }]} />
+    ))
+  }
+</svg>
+
+<style>
+  .peaks {
+    display: inline-block;
+    flex: none;
+    margin-inline-end: 0.45em;
+    vertical-align: -0.05em;
+  }
+
+  .peaks__peak {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 1;
+    stroke-linejoin: round;
+  }
+
+  .peaks__peak.is-on {
+    fill: var(--clay);
+    stroke: var(--clay);
+  }
+
+  .peaks--dark .peaks__peak {
+    stroke: var(--border-dark);
+  }
+
+  .peaks--dark .peaks__peak.is-on {
+    fill: var(--text-accent-on-dark);
+    stroke: var(--text-accent-on-dark);
+  }
+</style>

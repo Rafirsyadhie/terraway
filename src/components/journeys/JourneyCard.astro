@@ -1,8 +1,10 @@
 ---
+import DifficultyMeter from './DifficultyMeter.astro';
 import { getDestination } from '../../data/destinations';
 import { getExperience } from '../../data/experiences';
 import { budgetBands, durationBands, formatPrice, type Journey } from '../../data/journeys';
 import { difficultyName } from '../../data/taxonomy';
+import type { PhotoKey } from '../../lib/photos';
 import Photo from '../common/Photo.astro';
 
 interface Props {
@@ -15,9 +17,11 @@ interface Props {
   filterable?: boolean;
   /** position in a filterable grid; drives the layout pattern until the filter script takes over */
   index?: number;
+  /** a different photograph when the card's own one is already shown elsewhere on the page */
+  photo?: PhotoKey;
 }
 
-const { journey: j, sizes, headingLevel = 'h3', shape = 'standard', class: className, filterable = false, index } = Astro.props;
+const { journey: j, sizes, headingLevel = 'h3', shape = 'standard', class: className, filterable = false, index, photo } = Astro.props;
 const Heading = headingLevel;
 const places = j.destinations.map((s) => getDestination(s)!.name);
 const ratios = { tall: 4 / 5, standard: 4 / 3, wide: 3 / 2 };
@@ -36,7 +40,7 @@ const searchText = [j.title, j.summary, j.mainExperience, ...places, getExperien
   data-slot={index}
 >
   <div class="journey-card__media">
-    <Photo name={j.card} sizes={sizes} ratio={ratios[shape]} zoom />
+    <Photo name={photo ?? j.card} sizes={sizes} ratio={ratios[shape]} zoom />
     <p class="journey-card__days"><span>{j.days}</span> days</p>
   </div>
   <div class="journey-card__body">
@@ -48,7 +52,7 @@ const searchText = [j.title, j.summary, j.mainExperience, ...places, getExperien
     <dl class="journey-card__facts">
       <div>
         <dt>Difficulty</dt>
-        <dd>{difficultyName(j.difficulty)}</dd>
+        <dd><DifficultyMeter level={j.difficulty} />{difficultyName(j.difficulty)}</dd>
       </div>
       <div>
         <dt>From</dt>

@@ -13,13 +13,13 @@ to get in touch, and the contact details are clearly marked as demonstration dat
 | Section | Route | Highlights |
 |---|---|---|
 | Home | `/` | Full-screen cinematic hero, offset destination spread, experience index with hover preview, journeys on the route line, responsible-exploration principles, journal spread |
-| Destinations | `/destinations` | Featured destination, search with region and landscape filters (URL-synced), editorial grid, regional index |
-| Destination detail | `/destinations/:slug` | Overview and key facts, why explore, lightbox gallery, experiences, recommended journeys, travel information, location map, related destinations |
+| Destinations | `/destinations` | Featured destination, overview map of the archipelago tied to the search and region / landscape filters (URL-synced), editorial grid, regional index |
+| Destination detail | `/destinations/:slug` | Overview and key facts with a best-months strip, why explore, lightbox gallery, experiences, recommended journeys, travel information, location map, related destinations, closing panel with the place marked on the archipelago |
 | Journeys | `/journeys` | Featured journey, search plus destination, experience, duration, budget and difficulty filters |
-| Journey detail | `/journeys/:slug` | Sticky quick information, interactive route map, expandable day-by-day itinerary, inclusions, accommodation, gallery, important information, related journeys |
+| Journey detail | `/journeys/:slug` | Sticky quick information (difficulty peaks, season strip), interactive route map, altitude profile on the treks, expandable day-by-day itinerary with photographs, inclusions, accommodation ledger, gallery, important information, related journeys, regional closing map |
 | Experiences | `/experiences` | Five categories in rotating compositions, linked places and journeys |
 | Our Story | `/our-story` | Philosophy, mission and vision, values, responsible commitments, roles |
-| Journal | `/journal`, `/journal/:slug` | Lead story, search and category filters, reading time, long-form articles with contents, related articles |
+| Journal | `/journal`, `/journal/:slug` | Lead story, search and category filters, reading time, long-form articles with contents, inline photographs, field notes, a best-months calendar, a location map, related articles |
 | Contact | `/contact` | Demo email (mailto and copy), what to include, site-specific questions; no form |
 | Credits | `/credits` | Every photograph with its photographer |
 
@@ -44,7 +44,10 @@ in `public/robots.txt` to the real domain.
 
 - **[Astro 7](https://astro.build)**, static output, zero JavaScript by default
 - **Vanilla TypeScript** for the few interactive parts: filters, drawer, itinerary, lightbox, map
-- **[Leaflet](https://leafletjs.com)** with OpenStreetMap tiles, loaded only when a map nears the viewport; no API key
+- **[Leaflet](https://leafletjs.com)** with OpenStreetMap tiles (drawn near-monochrome so the route is the only colour), loaded only when a map
+  nears the viewport; no API key
+- **Archipelago map**: a self-drawn SVG outline of Indonesia from [Natural Earth](https://www.naturalearthdata.com) 1:10m (public domain),
+  built by `scripts/build-archipelago-map.mjs` into `public/maps/archipelago.svg` and reused with `<use>`, so it is downloaded once
 - **Playfair Display** and **DM Sans**, self-hosted via Fontsource
 - **Native cross-document view transitions** for page transitions (CSS only, disabled under reduced motion)
 
@@ -107,7 +110,9 @@ Defined as CSS custom properties in `src/styles/tokens.css`.
 All photographs are by independent photographers on [Unsplash](https://unsplash.com), used under the Unsplash
 License, hotlinked from Unsplash's image CDN with responsive sizes and AVIF/WebP. Photos carry no visible caption or
 credit on the pages themselves (the Unsplash License does not require one); every photographer is credited on
-`/credits`. Each photo's description is used as its alt text, and names a specific place only where the photographer
+`/credits`. Photos are graded on the CDN (imgix `sat` / `con`, set per photo in `src/lib/photos.ts`) so muted and vivid frames read as
+one set, and no photograph appears twice on the same page: `photoPicker()` hands frames out per page and `npm run audit`
+fails if one repeats. Each photo's description is used as its alt text, and names a specific place only where the photographer
 recorded it; otherwise it describes the subject. To change the library, edit the picks in `scripts/build-photo-library.mjs` and run
 `node scripts/build-photo-library.mjs` (it records exact pixel dimensions so images never cause layout shift).
 
@@ -129,17 +134,17 @@ npm run qa          # every route at desktop, tablet and mobile: console errors,
 npm run test:ui     # click-through of every interactive feature: filters, search, deep links, maps,
                     # itinerary, lightbox, copy button, keyboard and reduced-motion behaviour
 npm run audit       # internal link and anchor integrity, axe-core accessibility (WCAG 2.1 AA) on
-                    # every page, lab LCP/CLS, and a check that every photo resolves
+                    # every page, lab LCP/CLS, a check that every photo resolves, and that no photo repeats on a page
 ```
 
 These drive the locally installed Microsoft Edge through `playwright-core`. On another machine, change the
 `executablePath` in the scripts to a local Chrome or Edge. Results and screenshots go to `.evidence/` (gitignored).
 
 Latest run at the time of writing: all 42 routes clean at three viewports, 43/43 interaction checks passing, 0 axe
-violations on 82 page loads, 0 broken internal links, 69/69 photos resolving. Lab LCP and CLS were measured on an
+violations on 82 page loads, 0 broken internal links, 75/75 photos resolving, no photo repeated on any page. Lab LCP and CLS were measured on an
 unthrottled local server and are indicative only; real-world Core Web Vitals need field data from a deployed site.
 
 ## Credits
 
 Design and development: TERRAWAY portfolio project. Photography: see `/credits`. Map data © OpenStreetMap
-contributors.
+contributors; archipelago outline from Natural Earth (public domain).

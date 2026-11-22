@@ -3,6 +3,7 @@
     "id": "1581090829934-64c631cefed5",
     "width": 5120,
     "height": 3413,
+    "color": "#a76f54",
     "caption": "Morning light on Bukit Wairinding, East Sumba",
     "credit": {
       "name": "Febiyan",
@@ -13,6 +14,7 @@
     "id": "1648873581098-3b37f8e10652",
     "width": 3893,
     "height": 2920,
+    "color": "#8da8c3",
     "caption": "Folded grassland hills, Sumba",
     "credit": {
       "name": "Reza Irawan",
@@ -23,6 +25,7 @@
     "id": "1776442564181-fd60b00b9afc",
     "width": 6240,
     "height": 4160,
+    "color": "#a87c61",
     "caption": "High-peaked clan houses in a Sumbanese village",
     "credit": {
       "name": "Wahde Stock",
@@ -33,6 +36,7 @@
     "id": "1678150913309-cbebdf17d804",
     "width": 5184,
     "height": 3456,
+    "color": "#5889a8",
     "caption": "Sumbanese horses on the West Sumba coast",
     "credit": {
       "name": "Deepavali Gaind",
@@ -43,6 +47,7 @@
     "id": "1618479357329-14dd10e76f5e",
     "width": 5472,
     "height": 3648,
+    "color": "#57ad92",
     "caption": "A saltwater lagoon on the Sumba coast",
     "credit": {
       "name": "Delphine Fant",
@@ -53,6 +58,7 @@
     "id": "1561354543-64e3bf714587",
     "width": 3456,
     "height": 5184,
+    "color": "#8fa854",
     "caption": "Limestone river terraces, Sumba",
     "credit": {
       "name": "Umbu Tokung",
@@ -63,6 +69,7 @@
     "id": "1703769605297-cc74106244d9",
     "width": 8130,
     "height": 5338,
+    "color": "#5d8199",
     "caption": "Karst islets in the lagoons of Raja Ampat",
     "credit": {
       "name": "Simon Spring",
@@ -73,6 +80,7 @@
     "id": "1702664045144-8c97b3034d26",
     "width": 5338,
     "height": 8109,
+    "color": "#577c97",
     "caption": "Limestone islets and reef flats, Raja Ampat",
     "credit": {
       "name": "Simon Spring",
@@ -83,6 +91,7 @@
     "id": "1650445332429-75ceee3f3226",
     "width": 4000,
     "height": 2250,
+    "color": "#5f9b53",
     "caption": "Reef-fringed islands from the air, Raja Ampat",
     "credit": {
       "name": "Johnny Africa",
@@ -93,6 +102,7 @@
     "id": "1715940094024-b704b7493be4",
     "width": 4288,
     "height": 2848,
+    "color": "#97a454",
     "caption": "A homestay shoreline in Raja Ampat",
     "credit": {
       "name": "r0229 oke",
@@ -103,6 +113,7 @@
     "id": "1650445363412-275a423da839",
     "width": 4000,
     "height": 2250,
+    "color": "#6295a6",
     "caption": "A phinisi under sail in Raja Ampat",
     "credit": {
       "name": "Johnny Africa",
@@ -113,6 +124,7 @@
     "id": "1745917784199-e5f331064b6c",
     "width": 2256,
     "height": 4000,
+    "color": "#6780a9",
     "caption": "Light falling into an underwater passage, Raja Ampat",
     "credit": {
       "name": "Erick Morales Oyola",
@@ -123,6 +135,7 @@
     "id": "1745917784557-a93bf209232c",
     "width": 5464,
     "height": 3640,
+    "color": "#5a8dab",
     "caption": "Islands and shallow lagoons, Raja Ampat",
     "credit": {
       "name": "Erick Morales Oyola",
@@ -133,6 +146,7 @@
     "id": "1571366343168-631c5bcca7a4",
     "width": 5399,
     "height": 3599,
+    "color": "#679aad",
     "caption": "The three bays of Padar Island, Komodo National Park",
     "credit": {
       "name": "Rizknas",
@@ -143,6 +157,7 @@
     "id": "1604560929658-bbc3c2ba6a36",
     "width": 4713,
     "height": 3538,
+    "color": "#5891ac",
     "caption": "Padar Island after the rains",
     "credit": {
       "name": "Fajruddin Mudzakkir",
@@ -153,6 +168,7 @@
     "id": "1725073696774-dc3c2dc0a35e",
     "width": 3376,
     "height": 6000,
+    "color": "#a08164",
     "caption": "A Komodo dragon by the jetty",
     "credit": {
       "name": "Vivien Placzek",
@@ -163,6 +179,7 @@
     "id": "1660280274563-767dd6b56374",
     "width": 4947,
     "height": 3299,
+    "color": "#6fa6ad",
     "caption": "A Komodo dragon crossing the sand",
     "credit": {
       "name": "Mitch Hodiono",
@@ -173,6 +190,7 @@
     "id": "1700591698351-f8131b0f5d3c",
     "width": 3448,
     "height": 4592,
+    "color": "#ae7957",
     "caption": "Pink sand, Komodo National Park",
     "credit": {
       "name": "Lisa van Vliet",
@@ -183,6 +201,7 @@
     "id": "1736482135016-851fada49203",
     "width": 6002,
     "height": 7503,
+    "color": "#50a5a2",
     "caption": "A sandbar in the Komodo seas",
     "credit": {
       "name": "Simon Spring",
@@ -193,6 +212,7 @@
     "id": "1589309736404-2e142a2acdf0",
     "width": 4032,
     "height": 3024,
+    "color": "#a47652",
     "caption": "Dusk over the bays of Komodo National Park",
     "credit": {
       "name": "william kusno",
@@ -203,6 +223,7 @@
     "id": "1696488997773-3982fd023c20",
     "width": 1908,
     "height": 4032,
+    "color": "#5e96a5",
     "caption": "A phinisi at anchor among the harbour boats",
     "credit": {
       "name": "Wayan Aditya",
@@ -213,6 +234,7 @@
     "id": "1665234811705-02e42eda85d2",
     "width": 5184,
     "height": 2912,
+    "color": "#83779b",
     "caption": "A phinisi at sunset",
     "credit": {
       "name": "Rohim Ari",
@@ -223,6 +245,7 @@
     "id": "1643785879506-ec3e637a9f2d",
     "width": 3264,
     "height": 2448,
+    "color": "#93a75c",
     "caption": "The mbaru niang houses of Wae Rebo, Flores",
     "credit": {
       "name": "Ash Hayes",
@@ -233,6 +256,7 @@
     "id": "1573397942508-6e4d9d97a8a0",
     "width": 3024,
     "height": 4032,
+    "color": "#957350",
     "caption": "Rain cloud over Wae Rebo",
     "credit": {
       "name": "Marcella Oscar",
@@ -243,6 +267,7 @@
     "id": "1643785879507-11a0c02205da",
     "width": 2048,
     "height": 2731,
+    "color": "#93825f",
     "caption": "Conical roofs of Wae Rebo after rain",
     "credit": {
       "name": "Ash Hayes",
@@ -253,6 +278,7 @@
     "id": "1519901246372-95385e087ff3",
     "width": 6048,
     "height": 4032,
+    "color": "#669582",
     "caption": "The crater lakes of Kelimutu, Flores",
     "credit": {
       "name": "Pierre-Yves Burgi",
@@ -263,6 +289,7 @@
     "id": "1777995714032-6566b8695eea",
     "width": 4000,
     "height": 1797,
+    "color": "#a39459",
     "caption": "A Kelimutu crater lake at sunrise",
     "credit": {
       "name": "Yub 12",
@@ -273,6 +300,7 @@
     "id": "1506255677943-8d8cb3619c10",
     "width": 4231,
     "height": 2826,
+    "color": "#627fa1",
     "caption": "Segara Anak crater lake and the Barujari cone, Rinjani",
     "credit": {
       "name": "David Wollschlegel",
@@ -283,6 +311,7 @@
     "id": "1782676395854-7053c3d6a830",
     "width": 3712,
     "height": 5568,
+    "color": "#708291",
     "caption": "Sunrise from the summit of Mount Rinjani",
     "credit": {
       "name": "Emilio Borraz Ortega",
@@ -293,6 +322,7 @@
     "id": "1691721959504-02b5a9706a79",
     "width": 4032,
     "height": 3024,
+    "color": "#9cbac9",
     "caption": "First light over the Rinjani caldera",
     "credit": {
       "name": "Giorgi Shakarashvili",
@@ -303,6 +333,7 @@
     "id": "1643421538369-edc2dae6b91b",
     "width": 9521,
     "height": 4889,
+    "color": "#6686ac",
     "caption": "Trekkers climbing a grassy ridge",
     "credit": {
       "name": "Ari Saaski",
@@ -313,6 +344,7 @@
     "id": "1714645219293-106a5bb6d289",
     "width": 4160,
     "height": 6240,
+    "color": "#5083a0",
     "caption": "The Sembalun valley below Rinjani",
     "credit": {
       "name": "Johnny Africa",
@@ -323,6 +355,7 @@
     "id": "1588668214407-6ea9a6d8c272",
     "width": 8483,
     "height": 5655,
+    "color": "#63829e",
     "caption": "Bromo, Batok and Semeru above the Tengger caldera",
     "credit": {
       "name": "Kevin Zhang",
@@ -333,6 +366,7 @@
     "id": "1587651687979-77cf05d1b841",
     "width": 1886,
     "height": 2829,
+    "color": "#917667",
     "caption": "The Tengger caldera at dawn",
     "credit": {
       "name": "Nindy Rahmadani",
@@ -343,6 +377,7 @@
     "id": "1778491598565-7d4b197c92ea",
     "width": 7728,
     "height": 5152,
+    "color": "#6facb1",
     "caption": "Volcanic peaks over the caldera mist",
     "credit": {
       "name": "Fish SUN",
@@ -353,6 +388,7 @@
     "id": "1528214968864-8dd00782fa9e",
     "width": 4076,
     "height": 2574,
+    "color": "#405f73",
     "caption": "The sand sea of the Tengger caldera",
     "credit": {
       "name": "Melvin Tan",
@@ -363,6 +399,7 @@
     "id": "1555058170-94d5f5016a2c",
     "width": 3000,
     "height": 4000,
+    "color": "#5f97a6",
     "caption": "The acidic crater lake of Ijen",
     "credit": {
       "name": "Fariez Nurkholiq",
@@ -373,6 +410,7 @@
     "id": "1629735990937-8c24ffd1a413",
     "width": 6000,
     "height": 4000,
+    "color": "#ab9a62",
     "caption": "Sulphur vents on the Ijen crater wall",
     "credit": {
       "name": "Prasanta Kr Dutta",
@@ -383,6 +421,7 @@
     "id": "1603718989452-e832af5e2b1e",
     "width": 5161,
     "height": 6765,
+    "color": "#915db0",
     "caption": "Blue flame of burning sulphur gas, Ijen",
     "credit": {
       "name": "Zongnan Bao",
@@ -393,6 +432,7 @@
     "id": "1678774267521-af5ea575d910",
     "width": 3113,
     "height": 4928,
+    "color": "#7d8085",
     "caption": "Walkers on the path into the Ijen crater",
     "credit": {
       "name": "Esaias Tan",
@@ -403,6 +443,7 @@
     "id": "1727672100642-c8e8dfa7dca3",
     "width": 6514,
     "height": 3664,
+    "color": "#95856c",
     "caption": "Tau tau effigies at a cliff grave, Toraja",
     "credit": {
       "name": "Fadhil Abhimantra",
@@ -413,6 +454,7 @@
     "id": "1675206362603-b3c3c3ca47c6",
     "width": 2584,
     "height": 4592,
+    "color": "#987071",
     "caption": "Tongkonan rooflines, Tana Toraja",
     "credit": {
       "name": "hasyir anshori",
@@ -423,6 +465,7 @@
     "id": "1582426007790-f5a2e2392dd3",
     "width": 4032,
     "height": 3024,
+    "color": "#a78867",
     "caption": "Tongkonan houses, Tana Toraja",
     "credit": {
       "name": "Heru Haryanto",
@@ -433,6 +476,7 @@
     "id": "1734190684856-c0e072d726d3",
     "width": 4663,
     "height": 4001,
+    "color": "#918c6e",
     "caption": "Villages and rice terraces, North Toraja",
     "credit": {
       "name": "Joshua Umboh",
@@ -443,6 +487,7 @@
     "id": "1676134690674-fa97718b8510",
     "width": 3733,
     "height": 6000,
+    "color": "#a36162",
     "caption": "A tongkonan roof in the morning mist",
     "credit": {
       "name": "Faried Anzyari",
@@ -453,6 +498,7 @@
     "id": "1680415664919-6bd243add472",
     "width": 6956,
     "height": 5217,
+    "color": "#a1a656",
     "caption": "Walking a water buffalo home",
     "credit": {
       "name": "Fadhil Abhimantra",
@@ -463,6 +509,7 @@
     "id": "1602144586078-7d95c8d7808c",
     "width": 4345,
     "height": 2897,
+    "color": "#a87a59",
     "caption": "Hard coral garden, Wakatobi",
     "credit": {
       "name": "Benjamin L. Jones",
@@ -473,6 +520,7 @@
     "id": "1602144586093-06c14ac4fe4a",
     "width": 4294,
     "height": 2863,
+    "color": "#507494",
     "caption": "An anemonefish at home, Wakatobi",
     "credit": {
       "name": "Benjamin L. Jones",
@@ -483,6 +531,7 @@
     "id": "1631255202475-4011d3cc4837",
     "width": 2419,
     "height": 3226,
+    "color": "#77a959",
     "caption": "Seagrass shallows below a fishing frame, Wakatobi",
     "credit": {
       "name": "Benjamin L. Jones",
@@ -493,6 +542,7 @@
     "id": "1602144586067-2a0b51af7afd",
     "width": 4339,
     "height": 2893,
+    "color": "#4f94b1",
     "caption": "Sunlight over the reef, Wakatobi",
     "credit": {
       "name": "Benjamin L. Jones",
@@ -503,6 +553,7 @@
     "id": "1727004135367-05ca2ad5cad0",
     "width": 4082,
     "height": 4077,
+    "color": "#7f4748",
     "caption": "A mother orangutan and infant, Tanjung Puting",
     "credit": {
       "name": "Simone Dinoia",
@@ -513,6 +564,7 @@
     "id": "1727003497769-bbf0afd9e6c1",
     "width": 4082,
     "height": 4076,
+    "color": "#5b965e",
     "caption": "At a feeding station, Tanjung Puting",
     "credit": {
       "name": "Simone Dinoia",
@@ -523,6 +575,7 @@
     "id": "1727003163993-f1b12e283ddb",
     "width": 5187,
     "height": 3454,
+    "color": "#94a35e",
     "caption": "An orangutan swinging between trees, Tanjung Puting",
     "credit": {
       "name": "Simone Dinoia",
@@ -533,6 +586,7 @@
     "id": "1727004482999-7eba3d5c9502",
     "width": 3194,
     "height": 4788,
+    "color": "#7b9f57",
     "caption": "A gibbon in the canopy, Tanjung Puting",
     "credit": {
       "name": "Simone Dinoia",
@@ -543,6 +597,7 @@
     "id": "1723153247780-02e191e1dd0c",
     "width": 3375,
     "height": 6000,
+    "color": "#605b35",
     "caption": "A Sumatran orangutan near Bukit Lawang",
     "credit": {
       "name": "Nick Reijrink",
@@ -553,6 +608,7 @@
     "id": "1754546784315-c9ba50caa7e9",
     "width": 6000,
     "height": 3376,
+    "color": "#936e54",
     "caption": "Resting in the canopy, Bukit Lawang",
     "credit": {
       "name": "Arne Wambeke",
@@ -563,6 +619,7 @@
     "id": "1752604803487-0d4433da4abe",
     "width": 6240,
     "height": 4160,
+    "color": "#6279a3",
     "caption": "A Sumatran orangutan in the Leuser forest",
     "credit": {
       "name": "Thomas Gabernig",
@@ -573,6 +630,7 @@
     "id": "1754546781327-025bd116e592",
     "width": 6000,
     "height": 3376,
+    "color": "#5f6d9e",
     "caption": "Feeding high in the treetops, Bukit Lawang",
     "credit": {
       "name": "Arne Wambeke",
@@ -583,6 +641,7 @@
     "id": "1703081350237-ef57fafb6f6a",
     "width": 4624,
     "height": 2604,
+    "color": "#659ca1",
     "caption": "Gunung Api across the strait from Banda Neira",
     "credit": {
       "name": "Sanjia (Jay)",
@@ -593,6 +652,7 @@
     "id": "1701157795877-c04cdeca7cbc",
     "width": 9248,
     "height": 6936,
+    "color": "#5e85a6",
     "caption": "Gunung Api, Banda Islands",
     "credit": {
       "name": "Sanjia (Jay)",
@@ -603,6 +663,7 @@
     "id": "1715394898879-4bc0610a14bb",
     "width": 4000,
     "height": 3000,
+    "color": "#63859e",
     "caption": "Banda Neira and its sheltered harbour",
     "credit": {
       "name": "Sony Adam",
@@ -613,6 +674,7 @@
     "id": "1569081562679-6d71c00aab86",
     "width": 6000,
     "height": 4000,
+    "color": "#8faf6c",
     "caption": "Lake Toba and the caldera wall from above, North Sumatra",
     "credit": {
       "name": "Marc St",
@@ -623,6 +685,7 @@
     "id": "1553515831-1ee03d85e31c",
     "width": 2701,
     "height": 3376,
+    "color": "#9c7361",
     "caption": "A Batak roof above Lake Toba, Sianjur Mulamula",
     "credit": {
       "name": "Leo Sagala",
@@ -633,6 +696,7 @@
     "id": "1693341195831-742a7b6f11ee",
     "width": 2875,
     "height": 3594,
+    "color": "#9ea057",
     "caption": "The road over Bukit Holbung, Samosir",
     "credit": {
       "name": "Tohozi",
@@ -643,6 +707,7 @@
     "id": "1642762205001-aada86f9dbe2",
     "width": 5184,
     "height": 3456,
+    "color": "#648095",
     "caption": "Grassy slopes falling to Lake Toba",
     "credit": {
       "name": "Rizaldie Project",
@@ -653,6 +718,7 @@
     "id": "1642762428067-7ef09dee28f7",
     "width": 5184,
     "height": 3456,
+    "color": "#5487a4",
     "caption": "Green ridges on Samosir",
     "credit": {
       "name": "Rizaldie Project",
@@ -663,6 +729,7 @@
     "id": "1724909627713-866347d7d00e",
     "width": 6000,
     "height": 3376,
+    "color": "#a2805b",
     "caption": "Morning light over the hills around Lake Toba",
     "credit": {
       "name": "supardi sinaga",
@@ -673,6 +740,7 @@
     "id": "1623692267429-45330c42bbd9",
     "width": 3024,
     "height": 4032,
+    "color": "#5991ac",
     "caption": "Ferries crossing Lake Toba",
     "credit": {
       "name": "ari anhari harahap",
@@ -683,10 +751,99 @@
     "id": "1788332035200-2f564536abb0",
     "width": 4536,
     "height": 8064,
+    "color": "#9b785a",
     "caption": "Shipwrights working on the hull of a phinisi",
     "credit": {
       "name": "Ismail Nv",
       "url": "https://unsplash.com/photos/people-working-on-wooden-boat-hull-wnfJ2XO_pbI"
+    }
+  },
+  "waka-path": {
+    "id": "1614601182916-b55eefa2460a",
+    "width": 3629,
+    "height": 2419,
+    "color": "#acb05c",
+    "caption": "A path through the palms on a Wakatobi island",
+    "credit": {
+      "name": "Benjamin L. Jones",
+      "url": "https://unsplash.com/photos/V-sDH-jR0OA"
+    }
+  },
+  "waka-school": {
+    "id": "1602144586285-6495e9ec81e0",
+    "width": 4608,
+    "height": 3072,
+    "color": "#000000",
+    "caption": "A school of fish under the surface light, Wakatobi",
+    "credit": {
+      "name": "Benjamin L. Jones",
+      "url": "https://unsplash.com/photos/fu9tbjYPCpo"
+    }
+  },
+  "rinjani-camp": {
+    "id": "1587008023164-48a9f88771c3",
+    "width": 3872,
+    "height": 2592,
+    "color": "#a18651",
+    "caption": "Tents at the Pelawangan crater rim camp, Rinjani",
+    "credit": {
+      "name": "Monteverdo Barnsley",
+      "url": "https://unsplash.com/photos/IUEF6umjaI4"
+    }
+  },
+  "rinjani-summit-view": {
+    "id": "1698267703889-06c41f9acba5",
+    "width": 6469,
+    "height": 4043,
+    "color": "#a37663",
+    "caption": "The Rinjani caldera from the summit at first light",
+    "credit": {
+      "name": "Joshua Kettle",
+      "url": "https://unsplash.com/photos/igX4iPNC4_A"
+    }
+  },
+  "flores-kelimutu-cliff": {
+    "id": "1786101781735-56794d377e31",
+    "width": 2944,
+    "height": 4416,
+    "color": "#5baba0",
+    "caption": "A Kelimutu crater lake below its cliff wall",
+    "credit": {
+      "name": "ELISA KERSCHBAUMER",
+      "url": "https://unsplash.com/photos/CHmsyE58k44"
+    }
+  },
+  "klotok-river": {
+    "id": "1529686260016-2304e4e4a986",
+    "width": 4032,
+    "height": 3024,
+    "color": "#72728c",
+    "caption": "A klotok moored on a forest river in Kalimantan",
+    "credit": {
+      "name": "Víctor Vázquez",
+      "url": "https://unsplash.com/photos/pkZmtHIDALw"
+    }
+  },
+  "ambon-bay": {
+    "id": "1688281408627-f1aeaf7e7887",
+    "width": 5170,
+    "height": 3447,
+    "color": "#9c8a5c",
+    "caption": "Ambon Bay at low tide, Maluku",
+    "credit": {
+      "name": "The Ian",
+      "url": "https://unsplash.com/photos/EtW4XSDUk0s"
+    }
+  },
+  "ambon-hills": {
+    "id": "1687958129750-fa7d1618c905",
+    "width": 4167,
+    "height": 5208,
+    "color": "#758c7a",
+    "caption": "Forested hills falling to the sea at Ambon, Maluku",
+    "credit": {
+      "name": "The Ian",
+      "url": "https://unsplash.com/photos/Z-hIcpWDo-0"
     }
   }
 }

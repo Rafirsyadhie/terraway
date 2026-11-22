@@ -18,6 +18,18 @@ export interface Day {
   effort?: string;
   meals: string;
   overnight: string;
+  /** a photograph of this day's place, shown when the day is open */
+  photo?: PhotoKey;
+}
+
+/** A waypoint on the altitude profile of a trek, in travel order. */
+export interface ProfilePoint {
+  name: string;
+  /** metres above sea level */
+  alt: number;
+  day: number;
+  /** rounded figure for a place without a published survey height */
+  approx?: boolean;
 }
 
 export interface Itinerary {
@@ -32,6 +44,8 @@ export interface Itinerary {
   important: { title: string; text: string }[];
   gallery: PhotoKey[];
   related: string[];
+  /** altitude profile, for journeys where the climbing is the point */
+  profile?: ProfilePoint[];
 }
 
 const standardExcluded = [
@@ -65,12 +79,12 @@ export const itineraries: Record<string, Itinerary> = {
       { name: 'Piaynemo', coords: [-0.5625, 130.2736], days: 'Days 5 and 6' },
     ],
     days: [
-      { title: 'Into the islands', place: 'Sorong to Kri', text: 'Meet your guide at Sorong airport, take the two-hour fast ferry to Waisai, then a longboat to Kri. Settle into the homestay and snorkel the house reef in the late afternoon.', meals: 'Lunch, dinner', overnight: 'Homestay, Kri Island' },
+      { title: 'Into the islands', photo: 'raja-shore', place: 'Sorong to Kri', text: 'Meet your guide at Sorong airport, take the two-hour fast ferry to Waisai, then a longboat to Kri. Settle into the homestay and snorkel the house reef in the late afternoon.', meals: 'Lunch, dinner', overnight: 'Homestay, Kri Island' },
       { title: 'Cape Kri and Sardine Reef', place: 'Dampier Strait', text: 'Two of the richest reefs in the region, timed for a gentle current. The afternoon is free for the hammock, or a paddle around Kri in a dugout.', effort: 'Two snorkels of 60 to 90 minutes', meals: 'All meals', overnight: 'Homestay, Kri Island' },
       { title: 'Arborek and the mantas', place: 'Arborek', text: 'A morning at the manta cleaning stations near Arborek, keeping a respectful distance as the rays circle. Visit the village, known for its woven noken bags and community-managed reef.', effort: 'Snorkelling in light current', meals: 'All meals', overnight: 'Homestay, Kri Island' },
       { title: 'Birds of paradise at dawn', place: 'Gam Island', text: 'Leave before first light for Sawinggrai and walk up into the forest, where red birds of paradise gather to display in the treetops. Return for breakfast and an easy afternoon.', effort: 'A 30-minute walk, steep in places', meals: 'All meals', overnight: 'Homestay, Kri Island' },
       { title: 'West to Piaynemo', place: 'Piaynemo', text: 'A long boat ride west into the karst. Climb the wooden steps to the Piaynemo lookout, then visit the Star Lagoon before reaching a family homestay set among the islets.', effort: 'Around 2.5 hours by boat; 320 steps', meals: 'All meals', overnight: 'Homestay near Piaynemo' },
-      { title: 'The Fam islands', place: 'Fam', text: 'Kayak through narrow channels between the islands and snorkel coral gardens that see very few visitors. A quiet evening on the water.', effort: 'Kayaking, two snorkels', meals: 'All meals', overnight: 'Homestay near Piaynemo' },
+      { title: 'The Fam islands', photo: 'raja-lagoon', place: 'Fam', text: 'Kayak through narrow channels between the islands and snorkel coral gardens that see very few visitors. A quiet evening on the water.', effort: 'Kayaking, two snorkels', meals: 'All meals', overnight: 'Homestay near Piaynemo' },
       { title: 'The long way back', place: 'Friwen to Waisai', text: 'Return east, stopping for a final drift along the Friwen wall. Last night near Waisai with a farewell dinner.', meals: 'All meals', overnight: 'Guesthouse, Waisai' },
       { title: 'Departure', place: 'Waisai to Sorong', text: 'Morning ferry back to Sorong in time for flights onward.', meals: 'Breakfast', overnight: 'None' },
     ],
@@ -121,8 +135,8 @@ export const itineraries: Record<string, Itinerary> = {
     ],
     days: [
       { title: 'Set sail', place: 'Labuan Bajo to Kalong', text: 'Board the phinisi in Labuan Bajo harbour around midday. Sail into the park with a first snorkel on the way, and anchor off Kalong island to watch the flying foxes stream out at sunset.', meals: 'Lunch, dinner', overnight: 'On board' },
-      { title: 'Rinca at first light', place: 'Rinca', text: 'An early ranger-led walk on Rinca, when the dragons are most active. Afternoon snorkelling in sheltered bays before sailing towards Padar.', effort: 'A 1 to 2 hour walk on dry, open trails', meals: 'All meals', overnight: 'On board' },
-      { title: 'Padar and Pink Beach', place: 'Padar', text: 'Climb to the Padar ridge before sunrise for the view over its three bays. Later, snorkel the reef off Pink Beach, where the sand gets its colour from fragments of red coral.', effort: 'A steep 30 to 45 minute climb', meals: 'All meals', overnight: 'On board' },
+      { title: 'Rinca at first light', photo: 'komodo-dragon-shore', place: 'Rinca', text: 'An early ranger-led walk on Rinca, when the dragons are most active. Afternoon snorkelling in sheltered bays before sailing towards Padar.', effort: 'A 1 to 2 hour walk on dry, open trails', meals: 'All meals', overnight: 'On board' },
+      { title: 'Padar and Pink Beach', photo: 'komodo-padar', place: 'Padar', text: 'Climb to the Padar ridge before sunrise for the view over its three bays. Later, snorkel the reef off Pink Beach, where the sand gets its colour from fragments of red coral.', effort: 'A steep 30 to 45 minute climb', meals: 'All meals', overnight: 'On board' },
       { title: 'Komodo Island and the sandbar', place: 'Komodo', text: 'Walk with rangers from Loh Liang on Komodo itself, then sail to the Taka Makassar sandbar and look for manta rays in the nearby channel.', effort: 'Walking and snorkelling in current', meals: 'All meals', overnight: 'On board' },
       { title: 'Return to Labuan Bajo', place: 'Labuan Bajo', text: 'A last swim in the morning, then sail back to Labuan Bajo, arriving around midday.', meals: 'Breakfast', overnight: 'None' },
     ],
@@ -173,11 +187,11 @@ export const itineraries: Record<string, Itinerary> = {
     ],
     days: [
       { title: 'Into the highlands', place: 'Labuan Bajo to Ruteng', text: 'Drive east and up into the hills, stopping above Cancar to look down on the lingko, rice fields divided like a spider’s web. Overnight in the cool market town of Ruteng.', effort: 'Around 4 hours of driving', meals: 'Lunch, dinner', overnight: 'Guesthouse, Ruteng' },
-      { title: 'Walk to Wae Rebo', place: 'Denge to Wae Rebo', text: 'Drive to the road end at Denge and walk up through forest to Wae Rebo. Join the welcome ceremony at the drum house, then spend the evening with the family whose house you share.', effort: 'A 3 to 4 hour walk, steady climb', meals: 'All meals', overnight: 'Mbaru niang, Wae Rebo' },
+      { title: 'Walk to Wae Rebo', photo: 'flores-waerebo-cloud', place: 'Denge to Wae Rebo', text: 'Drive to the road end at Denge and walk up through forest to Wae Rebo. Join the welcome ceremony at the drum house, then spend the evening with the family whose house you share.', effort: 'A 3 to 4 hour walk, steady climb', meals: 'All meals', overnight: 'Mbaru niang, Wae Rebo' },
       { title: 'Morning in the village', place: 'Wae Rebo to Ruteng', text: 'Watch the village wake as mist lifts from the valley, visit the coffee gardens, then walk down to Denge and drive back to Ruteng.', effort: 'A 2 to 3 hour descent', meals: 'All meals', overnight: 'Guesthouse, Ruteng' },
       { title: 'Bena and the Ngada villages', place: 'Ruteng to Bajawa', text: 'Drive east past rice terraces and the volcano Inerie to Bena, where megaliths and ancestral shrines stand between two rows of high-roofed houses.', effort: 'Around 5 hours of driving', meals: 'All meals', overnight: 'Guesthouse, Bajawa' },
       { title: 'The long road east', place: 'Bajawa to Moni', text: 'A full day on the trans-Flores road, along the south coast near Ende and back up into the hills to the village of Moni at the foot of Kelimutu.', effort: 'Around 6 hours of driving with stops', meals: 'All meals', overnight: 'Lodge, Moni' },
-      { title: 'Kelimutu at dawn', place: 'Kelimutu', text: 'Leave Moni before 4am for the short walk to the rim and watch the three crater lakes appear as the light comes up. The rest of the day is unhurried: hot springs, a weaving village, an early night.', effort: 'A 30-minute walk', meals: 'All meals', overnight: 'Lodge, Moni' },
+      { title: 'Kelimutu at dawn', photo: 'flores-kelimutu-dawn', place: 'Kelimutu', text: 'Leave Moni before 4am for the short walk to the rim and watch the three crater lakes appear as the light comes up. The rest of the day is unhurried: hot springs, a weaving village, an early night.', effort: 'A 30-minute walk', meals: 'All meals', overnight: 'Lodge, Moni' },
       { title: 'Departure', place: 'Moni to Ende', text: 'Drive to Ende for flights to Bali or Kupang.', meals: 'Breakfast', overnight: 'None' },
     ],
     included: [
@@ -199,7 +213,7 @@ export const itineraries: Record<string, Itinerary> = {
       { title: 'Village etiquette', text: 'Wae Rebo asks visitors to take part in the welcome ritual before taking photographs, and to dress modestly.' },
       { title: 'Cold nights', text: 'Wae Rebo and Moni are cool at night. Bring a warm layer.' },
     ],
-    gallery: ['flores-waerebo', 'flores-waerebo-cloud', 'flores-kelimutu', 'flores-waerebo-roof', 'flores-kelimutu-dawn'],
+    gallery: ['flores-waerebo', 'flores-waerebo-cloud', 'flores-kelimutu', 'flores-waerebo-roof', 'flores-kelimutu-dawn', 'flores-kelimutu-cliff'],
     related: ['komodo-by-phinisi', 'sumba-savanna-and-ikat', 'toraja-highlands'],
   },
 
@@ -225,8 +239,8 @@ export const itineraries: Record<string, Itinerary> = {
       { name: 'Senaru', coords: [-8.3088, 116.4058], days: 'Day 4' },
     ],
     days: [
-      { title: 'Sembalun to the rim', place: 'Sembalun', text: 'Register at the park office and walk out through open savanna. The afternoon climb over steep grassy ridges reaches the crater rim camp at Plawangan Sembalun in time for sunset over the lake.', effort: '7 to 8 hours; about 1,500 metres of ascent', meals: 'Lunch, dinner', overnight: 'Tent, crater rim' },
-      { title: 'Summit and lake', place: 'Rinjani summit and Segara Anak', text: 'Those who choose to climb leave around 2am for the summit on loose scree, returning for breakfast. Then everyone descends the inside of the caldera to the lake and its natural hot springs.', effort: 'Summit: 6 to 7 hours return. Lake descent: 3 to 4 hours', meals: 'All meals', overnight: 'Tent, lakeside' },
+      { title: 'Sembalun to the rim', photo: 'rinjani-camp', place: 'Sembalun', text: 'Register at the park office and walk out through open savanna. The afternoon climb over steep grassy ridges reaches the crater rim camp at Plawangan Sembalun in time for sunset over the lake.', effort: '7 to 8 hours; about 1,500 metres of ascent', meals: 'Lunch, dinner', overnight: 'Tent, crater rim' },
+      { title: 'Summit and lake', photo: 'rinjani-summit-view', place: 'Rinjani summit and Segara Anak', text: 'Those who choose to climb leave around 2am for the summit on loose scree, returning for breakfast. Then everyone descends the inside of the caldera to the lake and its natural hot springs.', effort: 'Summit: 6 to 7 hours return. Lake descent: 3 to 4 hours', meals: 'All meals', overnight: 'Tent, lakeside' },
       { title: 'Up to the Senaru rim', place: 'Segara Anak to Plawangan Senaru', text: 'A morning by the lake, then a steep climb out of the caldera to the Senaru rim for a last night high on the mountain.', effort: '3 to 4 hours, steep and rocky', meals: 'All meals', overnight: 'Tent, crater rim' },
       { title: 'Down through the forest', place: 'Senaru', text: 'Descend through pine and then rainforest to the village of Senaru, with a stop at the Sendang Gile waterfall if your legs allow.', effort: '5 to 6 hours of descent', meals: 'Breakfast, lunch', overnight: 'None' },
     ],
@@ -246,7 +260,15 @@ export const itineraries: Record<string, Itinerary> = {
       { title: 'Season', text: 'The national park usually closes the trails from January to March.' },
       { title: 'Cold and altitude', text: 'Nights on the rim can approach freezing. Mild altitude symptoms are common near the summit.' },
     ],
-    gallery: ['rinjani-lake', 'rinjani-rim', 'rinjani-shadow', 'rinjani-trail', 'rinjani-sembalun'],
+    gallery: ['rinjani-lake', 'rinjani-rim', 'rinjani-shadow', 'rinjani-trail', 'rinjani-camp', 'rinjani-summit-view', 'rinjani-sembalun'],
+    profile: [
+      { name: 'Sembalun', alt: 1156, day: 1 },
+      { name: 'Plawangan Sembalun', alt: 2639, day: 1 },
+      { name: 'Summit', alt: 3726, day: 2 },
+      { name: 'Segara Anak', alt: 2008, day: 2 },
+      { name: 'Plawangan Senaru', alt: 2641, day: 3 },
+      { name: 'Senaru', alt: 601, day: 4 },
+    ],
     related: ['bromo-ijen-fire-and-sand', 'leuser-rainforest-trek', 'komodo-by-phinisi'],
   },
 
@@ -274,9 +296,9 @@ export const itineraries: Record<string, Itinerary> = {
     ],
     days: [
       { title: 'Up to the caldera', place: 'Surabaya to Cemoro Lawang', text: 'Drive from Surabaya into the Tengger highlands, through vegetable terraces to Cemoro Lawang on the rim of the caldera. An evening walk along the edge as the light fades.', effort: 'Around 4 hours of driving', meals: 'Lunch, dinner', overnight: 'Lodge, Cemoro Lawang' },
-      { title: 'Sunrise and the sand sea', place: 'Bromo', text: 'Head out before dawn to a viewpoint above the caldera for sunrise. After breakfast, walk across the sand sea and climb the steps to look into Bromo’s smoking vent.', effort: 'An easy 2-hour walk plus 250 steps', meals: 'All meals', overnight: 'Lodge, Cemoro Lawang' },
+      { title: 'Sunrise and the sand sea', photo: 'bromo-caldera', place: 'Bromo', text: 'Head out before dawn to a viewpoint above the caldera for sunrise. After breakfast, walk across the sand sea and climb the steps to look into Bromo’s smoking vent.', effort: 'An easy 2-hour walk plus 250 steps', meals: 'All meals', overnight: 'Lodge, Cemoro Lawang' },
       { title: 'East to Banyuwangi', place: 'Cemoro Lawang to Banyuwangi', text: 'A long scenic drive east along the coast and inland to Banyuwangi. Early dinner and an early night.', effort: 'Around 6 hours of driving', meals: 'All meals', overnight: 'Hotel, Banyuwangi' },
-      { title: 'Blue fire at Ijen', place: 'Ijen crater', text: 'Leave around 1am for Paltuding and walk up to the rim, then descend into the crater with gas masks to see the blue flames. Watch the lake appear at dawn, then return for a late breakfast and a slow afternoon.', effort: '4 to 5 hours, steep; the crater path is rough', meals: 'All meals', overnight: 'Hotel, Banyuwangi' },
+      { title: 'Blue fire at Ijen', photo: 'ijen-fire', place: 'Ijen crater', text: 'Leave around 1am for Paltuding and walk up to the rim, then descend into the crater with gas masks to see the blue flames. Watch the lake appear at dawn, then return for a late breakfast and a slow afternoon.', effort: '4 to 5 hours, steep; the crater path is rough', meals: 'All meals', overnight: 'Hotel, Banyuwangi' },
       { title: 'Departure', place: 'Banyuwangi', text: 'Transfer to Banyuwangi airport, or to the ferry for Bali. This morning also serves as the spare day if Ijen was closed.', meals: 'Breakfast', overnight: 'None' },
     ],
     included: [
@@ -298,6 +320,15 @@ export const itineraries: Record<string, Itinerary> = {
       { title: 'Cold mornings', text: 'Pre-dawn temperatures at Bromo are around 5 to 10°C. Bring warm layers.' },
     ],
     gallery: ['bromo-sunrise', 'bromo-mist', 'ijen-fire', 'ijen-lake', 'bromo-caldera', 'ijen-walkers'],
+    profile: [
+      { name: 'Surabaya', alt: 10, day: 1, approx: true },
+      { name: 'Cemoro Lawang', alt: 2200, day: 1, approx: true },
+      { name: 'Sunrise viewpoint', alt: 2700, day: 2, approx: true },
+      { name: 'Bromo crater', alt: 2329, day: 2 },
+      { name: 'Banyuwangi', alt: 10, day: 3, approx: true },
+      { name: 'Paltuding', alt: 1850, day: 4, approx: true },
+      { name: 'Ijen crater rim', alt: 2400, day: 4, approx: true },
+    ],
     related: ['rinjani-crater-rim', 'flores-overland', 'toraja-highlands'],
   },
 
@@ -327,9 +358,9 @@ export const itineraries: Record<string, Itinerary> = {
     days: [
       { title: 'Arrival in the east', place: 'Waingapu', text: 'Arrive in Waingapu and visit Prailiu, where families tie, dye and weave hinggi under their houses. Learn how the colours are made from indigo and morinda root.', meals: 'Lunch, dinner', overnight: 'Hotel, Waingapu' },
       { title: 'Wairinding to the west', place: 'Wairinding to Waikabubak', text: 'Dawn on the hills of Wairinding as horses graze the ridges, then the long drive west through changing landscapes to Waikabubak.', effort: 'Around 4 to 5 hours of driving', meals: 'All meals', overnight: 'Hotel, Waikabubak' },
-      { title: 'Villages of the highlands', place: 'Waikabubak', text: 'With a local guide, visit hilltop villages such as Praijing, with their high-peaked clan houses and carved stone tombs, and learn about Marapu belief.', effort: 'Easy village walks with some steps', meals: 'All meals', overnight: 'Hotel, Waikabubak' },
+      { title: 'Villages of the highlands', photo: 'sumba-village', place: 'Waikabubak', text: 'With a local guide, visit hilltop villages such as Praijing, with their high-peaked clan houses and carved stone tombs, and learn about Marapu belief.', effort: 'Easy village walks with some steps', meals: 'All meals', overnight: 'Hotel, Waikabubak' },
       { title: 'The coast of Kodi', place: 'Ratenggaro', text: 'Drive to the southwest coast and the village of Ratenggaro, whose roofs rise against the sea, then a lazy afternoon on the beaches nearby.', meals: 'All meals', overnight: 'Guesthouse near Tambolaka' },
-      { title: 'Weekuri lagoon', place: 'Weekuri', text: 'A morning swim in the saltwater lagoon at Weekuri, filled by the sea through the rocks. The afternoon is free.', meals: 'All meals', overnight: 'Guesthouse near Tambolaka' },
+      { title: 'Weekuri lagoon', photo: 'sumba-lagoon', place: 'Weekuri', text: 'A morning swim in the saltwater lagoon at Weekuri, filled by the sea through the rocks. The afternoon is free.', meals: 'All meals', overnight: 'Guesthouse near Tambolaka' },
       { title: 'Departure', place: 'Tambolaka', text: 'Transfer to Tambolaka airport for flights to Bali.', meals: 'Breakfast', overnight: 'None' },
     ],
     included: [
@@ -376,8 +407,8 @@ export const itineraries: Record<string, Itinerary> = {
     ],
     days: [
       { title: 'Up into Toraja', place: 'Makassar to Rantepao', text: 'A long, scenic drive north from Makassar, stopping above the strange folded hills near Enrekang. Arrive in Rantepao in the evening.', effort: 'Around 8 hours of driving with stops', meals: 'Lunch, dinner', overnight: 'Hotel, Rantepao' },
-      { title: 'Kete Kesu and the rice terraces', place: 'Kete Kesu', text: 'Walk through rice fields to Kete Kesu, a row of carved tongkonan facing their rice barns, with old graves in the cliff behind.', effort: 'A 3 to 4 hour walk on easy paths', meals: 'All meals', overnight: 'Hotel, Rantepao' },
-      { title: 'Lemo and Londa', place: 'Lemo and Londa', text: 'Visit the tau tau balconies at Lemo and the cave graves of Londa with your guide. In the afternoon, if a family is holding a ceremony and welcomes guests, a visit is arranged.', meals: 'All meals', overnight: 'Hotel, Rantepao' },
+      { title: 'Kete Kesu and the rice terraces', photo: 'toraja-tongkonan', place: 'Kete Kesu', text: 'Walk through rice fields to Kete Kesu, a row of carved tongkonan facing their rice barns, with old graves in the cliff behind.', effort: 'A 3 to 4 hour walk on easy paths', meals: 'All meals', overnight: 'Hotel, Rantepao' },
+      { title: 'Lemo and Londa', photo: 'toraja-taotao', place: 'Lemo and Londa', text: 'Visit the tau tau balconies at Lemo and the cave graves of Londa with your guide. In the afternoon, if a family is holding a ceremony and welcomes guests, a visit is arranged.', meals: 'All meals', overnight: 'Hotel, Rantepao' },
       { title: 'Above the clouds at Batutumonga', place: 'Batutumonga', text: 'Drive up to Batutumonga for views over the valley, then walk down through terraces and villages, stopping for coffee in a family kitchen.', effort: 'A 4-hour downhill walk', meals: 'All meals', overnight: 'Hotel, Rantepao' },
       { title: 'Departure', place: 'Rantepao to Makassar', text: 'Drive back to Makassar for evening flights, or take the short flight from Toraja when it is operating.', meals: 'Breakfast, lunch', overnight: 'None' },
     ],
@@ -422,8 +453,8 @@ export const itineraries: Record<string, Itinerary> = {
       { name: 'Camp Leakey', coords: [-2.756, 111.946], days: 'Days 2 and 3', approx: true },
     ],
     days: [
-      { title: 'Up the Sekonyer', place: 'Kumai to Tanjung Harapan', text: 'Transfer from Pangkalan Bun airport to Kumai and board the klotok. Lunch on board as you head upriver, then the afternoon feeding at Tanjung Harapan.', effort: 'Short forest walks on flat trails', meals: 'Lunch, dinner', overnight: 'On the klotok' },
-      { title: 'Into the black water', place: 'Pondok Tanggui to Camp Leakey', text: 'Morning feeding at Pondok Tanggui, then into the tea-coloured tributary to Camp Leakey for the afternoon feeding and a walk to its small information centre.', meals: 'All meals', overnight: 'On the klotok' },
+      { title: 'Up the Sekonyer', photo: 'klotok-river', place: 'Kumai to Tanjung Harapan', text: 'Transfer from Pangkalan Bun airport to Kumai and board the klotok. Lunch on board as you head upriver, then the afternoon feeding at Tanjung Harapan.', effort: 'Short forest walks on flat trails', meals: 'Lunch, dinner', overnight: 'On the klotok' },
+      { title: 'Into the black water', photo: 'tp-feeding', place: 'Pondok Tanggui to Camp Leakey', text: 'Morning feeding at Pondok Tanggui, then into the tea-coloured tributary to Camp Leakey for the afternoon feeding and a walk to its small information centre.', meals: 'All meals', overnight: 'On the klotok' },
       { title: 'Forest and river', place: 'Camp Leakey', text: 'A guided forest walk on the trails around Camp Leakey in the morning, then drift downstream in the afternoon, watching for proboscis monkeys and hornbills. A night walk if conditions allow.', effort: 'A 2 to 3 hour forest walk', meals: 'All meals', overnight: 'On the klotok' },
       { title: 'Back to Kumai', place: 'Kumai', text: 'Breakfast on the river and return to Kumai for the transfer to Pangkalan Bun airport.', meals: 'Breakfast', overnight: 'None' },
     ],
@@ -443,7 +474,7 @@ export const itineraries: Record<string, Itinerary> = {
       { title: 'Comfort', text: 'Life on a klotok is simple and very close to nature: heat, insects and a basic bathroom.' },
       { title: 'Haze', text: 'In very dry years, peat fires can cause haze in August and September. We monitor conditions.' },
     ],
-    gallery: ['tp-mother', 'tp-rope', 'tp-feeding', 'tp-gibbon'],
+    gallery: ['tp-mother', 'klotok-river', 'tp-rope', 'tp-feeding', 'tp-gibbon'],
     related: ['leuser-rainforest-trek', 'karst-lagoons-raja-ampat', 'toraja-highlands'],
   },
 
@@ -461,14 +492,14 @@ export const itineraries: Record<string, Itinerary> = {
       'Tubing back down the river to the village',
     ],
     route: [
-      { name: 'Medan, Kualanamu airport', coords: [-3.6422, 98.8853], days: 'Days 1 and 4' },
-      { name: 'Bukit Lawang', coords: [-3.5528, 98.1197], days: 'Days 1 and 4' },
-      { name: 'First river camp', coords: [-3.536, 98.104], days: 'Day 2', approx: true },
-      { name: 'Ridge and second camp', coords: [-3.521, 98.087], days: 'Day 3', approx: true },
+      { name: 'Medan, Kualanamu airport', coords: [3.6422, 98.8853], days: 'Days 1 and 4' },
+      { name: 'Bukit Lawang', coords: [3.5528, 98.1197], days: 'Days 1 and 4' },
+      { name: 'First river camp', coords: [3.536, 98.104], days: 'Day 2', approx: true },
+      { name: 'Ridge and second camp', coords: [3.521, 98.087], days: 'Day 3', approx: true },
     ],
     days: [
       { title: 'To the edge of the forest', place: 'Medan to Bukit Lawang', text: 'Drive from Medan through plantations to Bukit Lawang on the Bohorok River. An afternoon walk around the village and a briefing with your guides.', effort: 'Around 4 hours of driving', meals: 'Lunch, dinner', overnight: 'Guesthouse, Bukit Lawang' },
-      { title: 'Into the rainforest', place: 'Gunung Leuser National Park', text: 'Trek up into primary forest, moving slowly and quietly as your guides look for orangutans. Descend to a river camp for a swim and dinner by the fire.', effort: '5 to 6 hours of steep, slippery walking', meals: 'All meals', overnight: 'Jungle camp' },
+      { title: 'Into the rainforest', photo: 'leuser-branch', place: 'Gunung Leuser National Park', text: 'Trek up into primary forest, moving slowly and quietly as your guides look for orangutans. Descend to a river camp for a swim and dinner by the fire.', effort: '5 to 6 hours of steep, slippery walking', meals: 'All meals', overnight: 'Jungle camp' },
       { title: 'Deeper in', place: 'Gunung Leuser National Park', text: 'A longer day climbing along ridges, with chances to see gibbons, hornbills and leaf monkeys, before dropping to a second camp on the river.', effort: '6 to 7 hours, demanding', meals: 'All meals', overnight: 'Jungle camp' },
       { title: 'Down the river', place: 'Bukit Lawang to Medan', text: 'A short morning walk, then float back to Bukit Lawang on tied rubber tubes. Lunch in the village and drive to Medan.', effort: 'Easy; tubing is optional', meals: 'Breakfast, lunch', overnight: 'None' },
     ],
@@ -520,9 +551,9 @@ export const itineraries: Record<string, Itinerary> = {
       { name: 'Medan, Kualanamu airport', coords: [3.6422, 98.8853], days: 'Day 6' },
     ],
     days: [
-      { title: 'Across to Samosir', place: 'Silangit to Tuktuk', text: 'Arrive at Silangit and drive along the south shore, stopping at the market town of Balige. Cross from Ajibata by ferry to Samosir and settle in by the water near Tuktuk.', effort: 'Around 2 hours of driving and a 45-minute ferry', meals: 'Lunch, dinner', overnight: 'Lakeside guesthouse, Tuktuk' },
+      { title: 'Across to Samosir', photo: 'toba-boats', place: 'Silangit to Tuktuk', text: 'Arrive at Silangit and drive along the south shore, stopping at the market town of Balige. Cross from Ajibata by ferry to Samosir and settle in by the water near Tuktuk.', effort: 'Around 2 hours of driving and a 45-minute ferry', meals: 'Lunch, dinner', overnight: 'Lakeside guesthouse, Tuktuk' },
       { title: 'Kings and councils', place: 'Tomok and Ambarita', text: 'With your Batak guide, visit the carved stone tombs of the Sidabutar kings at Tomok and the stone chairs of Huta Siallagan, where elders once met in council. The afternoon is free for swimming or a slow walk along the shore.', effort: 'Easy village walks', meals: 'All meals', overnight: 'Lakeside guesthouse, Tuktuk' },
-      { title: 'Over the island', place: 'Pangururan and Bukit Holbung', text: 'Drive across Samosir’s uplands to the west coast and the hot springs near Pangururan. Late in the day, walk the grassy ridge of Bukit Holbung as the light falls across the lake.', effort: 'A 1 to 2 hour walk on open hillside', meals: 'All meals', overnight: 'Lakeside guesthouse, Tuktuk' },
+      { title: 'Over the island', photo: 'toba-holbung', place: 'Pangururan and Bukit Holbung', text: 'Drive across Samosir’s uplands to the west coast and the hot springs near Pangururan. Late in the day, walk the grassy ridge of Bukit Holbung as the light falls across the lake.', effort: 'A 1 to 2 hour walk on open hillside', meals: 'All meals', overnight: 'Lakeside guesthouse, Tuktuk' },
       { title: 'Ulos and village life', place: 'Pangururan', text: 'Spend the morning with weaving families near Pangururan, learning how ulos are made and when they are given. Lunch in a village and an unhurried afternoon.', meals: 'All meals', overnight: 'Lakeside guesthouse, Tuktuk' },
       { title: 'The northern rim', place: 'Samosir to Sipiso-piso', text: 'Ferry back to the mainland and drive around the eastern and northern shore to the Sipiso-piso waterfall, which drops more than a hundred metres into a gorge at the head of the lake. Continue down from the highlands.', effort: 'Around 5 hours of driving with stops', meals: 'All meals', overnight: 'Hotel near Medan' },
       { title: 'Departure', place: 'Medan', text: 'Transfer to Kualanamu airport for onward flights.', meals: 'Breakfast', overnight: 'None' },
@@ -569,8 +600,8 @@ export const itineraries: Record<string, Itinerary> = {
     ],
     days: [
       { title: 'Arrival in Wakatobi', place: 'Wangi-Wangi', text: 'Fly via Makassar or Kendari to Wangi-Wangi, the main island of the park, and settle into a guesthouse near the harbour.', meals: 'Dinner', overnight: 'Guesthouse, Wangi-Wangi' },
-      { title: 'Out to Hoga', place: 'Hoga Island', text: 'Boat across to Hoga, a small island ringed by reef. First snorkel on the house reef in the afternoon.', effort: 'Around 2 hours by boat', meals: 'All meals', overnight: 'Island bungalows, Hoga' },
-      { title: 'Coral walls', place: 'Wakatobi National Park', text: 'A boat day to the walls and coral gardens around Hoga and Kaledupa, with two or three snorkels chosen by tide and current.', effort: 'Snorkelling, sometimes in current', meals: 'All meals', overnight: 'Island bungalows, Hoga' },
+      { title: 'Out to Hoga', photo: 'waka-path', place: 'Hoga Island', text: 'Boat across to Hoga, a small island ringed by reef. First snorkel on the house reef in the afternoon.', effort: 'Around 2 hours by boat', meals: 'All meals', overnight: 'Island bungalows, Hoga' },
+      { title: 'Coral walls', photo: 'waka-light', place: 'Wakatobi National Park', text: 'A boat day to the walls and coral gardens around Hoga and Kaledupa, with two or three snorkels chosen by tide and current.', effort: 'Snorkelling, sometimes in current', meals: 'All meals', overnight: 'Island bungalows, Hoga' },
       { title: 'The Bajau village', place: 'Sampela', text: 'With guides from the community, visit a Bajau stilt village built over the reef flat, travelling by canoe between the houses. A quiet afternoon back on Hoga.', meals: 'All meals', overnight: 'Island bungalows, Hoga' },
       { title: 'Kaledupa', place: 'Kaledupa', text: 'Cross to Kaledupa for a walk through village gardens and forest, and time with weavers who make the island’s traditional cloth.', effort: 'Easy walking in heat', meals: 'All meals', overnight: 'Island bungalows, Hoga' },
       { title: 'A last day on the reef', place: 'Hoga Island', text: 'An unscheduled day: snorkel from the beach, take a boat to a favourite site, or simply rest in the shade.', meals: 'All meals', overnight: 'Island bungalows, Hoga' },
@@ -594,7 +625,7 @@ export const itineraries: Record<string, Itinerary> = {
       { title: 'Cash', text: 'There are very few ATMs in the islands. Bring enough rupiah for the week.' },
       { title: 'Village visits', text: 'Bajau villages are homes. Visits follow the community guides’ lead, including on photography.' },
     ],
-    gallery: ['waka-reef', 'waka-anemone', 'waka-shallows', 'waka-light'],
+    gallery: ['waka-reef', 'waka-anemone', 'waka-path', 'waka-shallows', 'waka-school', 'waka-light'],
     related: ['karst-lagoons-raja-ampat', 'komodo-by-phinisi', 'banda-nutmeg-islands'],
   },
 
@@ -645,7 +676,7 @@ export const itineraries: Record<string, Itinerary> = {
       { title: 'Season', text: 'Seas are rough from June to August; this journey runs from October to December and in March and April.' },
       { title: 'Customs', text: 'The islands are conservative. Dress modestly in town and around mosques.' },
     ],
-    gallery: ['banda-gunung-api', 'banda-neira', 'banda-gunung-api-tall'],
+    gallery: ['banda-gunung-api', 'banda-neira', 'banda-gunung-api-tall', 'ambon-bay', 'ambon-hills'],
     related: ['karst-lagoons-raja-ampat', 'sumba-savanna-and-ikat', 'flores-overland'],
   },
 };

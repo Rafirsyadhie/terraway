@@ -4,12 +4,16 @@
  * The first day starts open; "Expand all" toggles every day and keeps its own label in sync.
  */
 import type { Day } from '../../data/itineraries';
+import type { PhotoKey } from '../../lib/photos';
+import Photo from '../common/Photo.astro';
 
 interface Props {
   days: Day[];
+  /** photograph per day (index-aligned), already checked against the rest of the page; undefined = none */
+  photos?: (PhotoKey | undefined)[];
 }
 
-const { days } = Astro.props;
+const { days, photos = [] } = Astro.props;
 ---
 
 <div class="itin" data-itinerary>
@@ -29,8 +33,11 @@ const { days } = Astro.props;
               <span class="itin__place">{d.place}</span>
               <span class="itin__chevron" aria-hidden="true" />
             </summary>
-            <div class="itin__body">
-              <p>{d.text}</p>
+            <div class:list={['itin__body', { 'itin__body--photo': photos[i] }]}>
+              <p class="itin__text">{d.text}</p>
+              {photos[i] && (
+                <Photo name={photos[i]!} sizes="(min-width: 48rem) 11rem, 14rem" ratio={4 / 5} maxWidth={720} class="itin__photo" />
+              )}
               <dl class="itin__facts">
                 {d.effort && (
                   <div>
@@ -214,6 +221,30 @@ const { days } = Astro.props;
     font-size: var(--step--1);
   }
 
+  .itin__body :global(.itin__photo) {
+    max-width: 14rem;
+  }
+
+  /* With a photograph: text and facts on the left, a small upright plate on the right. */
+  @media (min-width: 48rem) {
+    .itin__body--photo {
+      grid-template-columns: minmax(0, 1fr) 11rem;
+      column-gap: 2rem;
+      max-width: none;
+    }
+
+    .itin__body--photo .itin__text,
+    .itin__body--photo .itin__facts {
+      grid-column: 1;
+    }
+
+    .itin__body--photo :global(.itin__photo) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      max-width: none;
+    }
+  }
+
   .itin__facts dt {
     font-weight: 600;
     color: var(--text-primary);
@@ -222,6 +253,10 @@ const { days } = Astro.props;
   @media (min-width: 48rem) {
     .itin__facts {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .itin__body--photo .itin__facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

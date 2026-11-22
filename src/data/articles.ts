@@ -15,7 +15,11 @@ export type Block =
   | { type: 'h2'; text: string }
   | { type: 'list'; items: string[] }
   | { type: 'quote'; text: string }
-  | { type: 'photo'; photo: PhotoKey };
+  | { type: 'photo'; photo: PhotoKey }
+  /** a short margin note in the field-notebook style */
+  | { type: 'note'; label: string; text: string }
+  /** the best-months calendar for every destination */
+  | { type: 'seasons' };
 
 export interface Article {
   slug: string;

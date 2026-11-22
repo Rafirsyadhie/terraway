@@ -7,6 +7,8 @@
  *  - [data-filter-count] receives the result sentence (an aria-live region)
  *  - [data-filter-empty] is shown when nothing matches; [data-filter-reset] buttons clear everything
  *  - [data-filter-clear] links inside the empty state reset as well
+ *  - [data-filter-mirror] elements carry the same tokens as items but are never hidden: they get
+ *    [data-filtered-out] when they do not match (the overview map dims its pins this way)
  * The value "all" (or an empty string) means a facet is not filtering. State mirrors to the URL query string,
  * so filtered views can be linked to, and links such as /destinations?region=papua open pre-filtered.
  */
@@ -16,6 +18,7 @@ type State = Record<string, string>;
 export function initFilters(root: HTMLElement) {
   const form = root.querySelector<HTMLFormElement>('[data-filter-form]');
   const items = [...root.querySelectorAll<HTMLElement>('[data-filter-item]')];
+  const mirrors = [...root.querySelectorAll<HTMLElement>('[data-filter-mirror]')];
   const count = root.querySelector<HTMLElement>('[data-filter-count]');
   const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
   const noun = root.dataset.noun ?? 'result';
@@ -71,6 +74,7 @@ export function initFilters(root: HTMLElement) {
       if (show) item.dataset.slot = String(visible++);
       else delete item.dataset.slot;
     }
+    for (const mirror of mirrors) mirror.toggleAttribute('data-filtered-out', !matches(mirror, state));
     root.dataset.results = String(visible);
     if (count) {
       const active = facetNames.some((n) => state[n] && state[n] !== 'all') || !!state.q;

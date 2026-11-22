@@ -4,10 +4,16 @@ import FilterChips from '../../components/common/FilterChips.astro';
 import Photo from '../../components/common/Photo.astro';
 import ArticleCard from '../../components/journal/ArticleCard.astro';
 import { articleCategories, articleCategoryName, articles, formatDate, readingTime } from '../../data/articles';
+import { getDestination } from '../../data/destinations';
+import { photoPicker } from '../../lib/photos';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const sorted = [...articles].sort((a, b) => b.date.localeCompare(a.date));
 const featured = sorted.find((a) => a.featured) ?? sorted[0];
+// The lead story also sits in the archive (so filters can find it). Its card there uses another photograph from
+// the places it covers, so the page does not show the same frame twice.
+const pick = photoPicker(...sorted.map((a) => a.hero), 'komodo-dusk');
+const featuredCardPhoto = pick.take(...featured.destinations.flatMap((s) => getDestination(s)!.gallery));
 ---
 
 <BaseLayout
@@ -64,7 +70,7 @@ const featured = sorted.find((a) => a.featured) ?? sorted[0];
       <div class="archive__grid">
         {
           sorted.map((a, i) => (
-            <ArticleCard article={a} filterable index={i} morph={a !== featured} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" />
+            <ArticleCard article={a} filterable index={i} morph={a !== featured} photo={a === featured ? featuredCardPhoto : undefined} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" />
           ))
         }
       </div>
@@ -78,7 +84,7 @@ const featured = sorted.find((a) => a.featured) ?? sorted[0];
   </section>
 
   <ClosingCta
-    photo="rinjani-rim"
+    photo="komodo-dusk"
     title="Read enough to <em>want to go</em>?"
     text="The journal is where we write things down. If one of these places has stayed with you, tell us, and we will help you work out whether it is the right journey for you."
     primary={{ href: '/contact', label: 'Get in Touch' }}
@@ -197,13 +203,14 @@ const featured = sorted.find((a) => a.featured) ?? sorted[0];
     display: none;
   }
 
+  /* Ruled, not boxed: the same field-notebook treatment as the destinations explorer. */
   .archive__filters {
     display: grid;
     gap: 1.5rem;
-    padding: clamp(1.25rem, 3vw, 2rem);
+    padding-block: clamp(1.25rem, 3vw, 2rem);
     margin-bottom: clamp(2.5rem, 5vw, 4rem);
-    background: var(--surface-card);
-    border: 1px solid var(--border);
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border);
   }
 
   .archive__label {

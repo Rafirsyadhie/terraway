@@ -1,32 +1,60 @@
 ---
-import { destinations } from '../../data/destinations';
+import { destinations, destinationSearchText } from '../../data/destinations';
 import { categories, regions } from '../../data/taxonomy';
+import ArchipelagoMap from '../common/ArchipelagoMap.astro';
 import FilterChips from '../common/FilterChips.astro';
 import DestinationCard from './DestinationCard.astro';
+
+const regionCounts = Object.fromEntries(regions.map((r) => [r.slug, destinations.filter((d) => d.region === r.slug).length]));
+const pins = destinations.map((d) => ({
+  key: d.slug,
+  name: d.name,
+  coords: d.coords,
+  href: `/destinations/${d.slug}`,
+  attrs: {
+    'data-filter-mirror': '',
+    'data-f-region': d.region,
+    'data-f-category': d.categories.join(' '),
+    'data-search': destinationSearchText(d),
+  },
+}));
 ---
 
 <section class="explorer section" aria-labelledby="explorer-title" id="explore" data-filter-root data-noun="destination">
   <div class="container">
-    <header class="explorer__head">
-      <h2 id="explorer-title" class="display h-sub">Find your <em>way in</em></h2>
-      <p class="explorer__hint">Search by name, region or landscape, or narrow the list with the filters.</p>
-    </header>
+    <div class="explorer__top">
+      <div class="explorer__controls">
+        <header class="explorer__head">
+          <h2 id="explorer-title" class="display h-sub">Find your <em>way in</em></h2>
+          <p class="explorer__hint">Search by name, region or landscape, or narrow the list with the filters.</p>
+        </header>
 
-    <form class="explorer__form" data-filter-form role="search" aria-label="Filter destinations">
-      <div class="explorer__search">
-        <label for="dest-q" class="explorer__label">Search destinations</label>
-        <div class="explorer__field">
-          <svg class="explorer__icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="6" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M12 12l5 5" stroke="currentColor" stroke-width="1.5" /></svg>
-          <input id="dest-q" name="q" type="search" placeholder="Try “reef”, “Toraja” or “volcano”" autocomplete="off" />
-        </div>
+        <form class="explorer__form" data-filter-form role="search" aria-label="Filter destinations">
+          <div class="explorer__search">
+            <label for="dest-q" class="explorer__label">Search destinations</label>
+            <div class="explorer__field">
+              <svg class="explorer__icon" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.5" cy="7.5" r="6" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M12 12l5 5" stroke="currentColor" stroke-width="1.5" /></svg>
+              <input id="dest-q" name="q" type="search" placeholder="Try “reef”, “Toraja” or “volcano”" autocomplete="off" />
+            </div>
+          </div>
+          <FilterChips name="region" legend="Region" options={regions} allLabel="All regions" variant="index" counts={regionCounts} />
+          <FilterChips name="category" legend="Landscape" options={categories} allLabel="All landscapes" />
+        </form>
       </div>
-      <FilterChips name="region" legend="Region" options={regions} allLabel="All regions" />
-      <FilterChips name="category" legend="Landscape" options={categories} allLabel="All landscapes" />
-      <div class="explorer__status">
-        <p class="explorer__count" data-filter-count aria-live="polite" tabindex="-1">Showing all {destinations.length} destinations</p>
-        <button class="btn btn--ghost explorer__reset" type="button" data-filter-reset disabled>Clear filters</button>
-      </div>
-    </form>
+
+      <figure class="explorer__map">
+        <ArchipelagoMap pins={pins} regions interactive label="Map of Indonesia with the twelve destinations" />
+        <figcaption class="explorer__caption">
+          <span class="explorer__caption-mark" aria-hidden="true"></span>
+          Twelve places across seven regions. Pins fade when the filters leave them out.
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="explorer__status">
+      <p class="explorer__count" data-filter-count aria-live="polite" tabindex="-1">Showing all {destinations.length} destinations</p>
+      <button class="btn btn--ghost explorer__reset" type="button" data-filter-reset disabled>Clear filters</button>
+    </div>
 
     <div class="explorer__grid">
       {
@@ -56,14 +84,37 @@ import DestinationCard from './DestinationCard.astro';
 <script>
   import { initFilters } from '../../scripts/filter-list';
   const root = document.querySelector<HTMLElement>('#explore[data-filter-root]');
-  if (root) initFilters(root);
+  if (root) {
+    initFilters(root);
+    // Pointing at a card finds its pin on the map.
+    const pinFor = (card: Element) => root.querySelector(`[data-pin="${(card as HTMLElement).dataset.key}"]`);
+    root.querySelectorAll('[data-key]').forEach((card) => {
+      const on = () => pinFor(card)?.classList.add('is-active');
+      const off = () => pinFor(card)?.classList.remove('is-active');
+      card.addEventListener('pointerenter', on);
+      card.addEventListener('pointerleave', off);
+      card.addEventListener('focusin', on);
+      card.addEventListener('focusout', off);
+    });
+  }
 </script>
 
 <style>
+  .explorer__top {
+    display: grid;
+    gap: 2.5rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .explorer__controls {
+    display: grid;
+    gap: 2rem;
+    align-content: start;
+  }
+
   .explorer__head {
     display: grid;
     gap: 0.75rem;
-    margin-bottom: 2rem;
   }
 
   .explorer__hint {
@@ -71,22 +122,19 @@ import DestinationCard from './DestinationCard.astro';
   }
 
   /* Filters need JavaScript; without it the full list simply shows and no dead controls are displayed. */
-  :global(html:not(.js)) .explorer__form {
+  :global(html:not(.js)) .explorer__form,
+  :global(html:not(.js)) .explorer__status {
     display: none;
   }
 
   .explorer__form {
     display: grid;
-    gap: 1.5rem;
-    padding: clamp(1.25rem, 3vw, 2rem);
-    margin-bottom: clamp(2.5rem, 5vw, 4rem);
-    background: var(--surface-card);
-    border: 1px solid var(--border);
+    gap: 2rem;
   }
 
   .explorer__label {
     display: block;
-    margin-bottom: 0.6rem;
+    margin-bottom: 0.25rem;
     font-size: var(--step--1);
     font-weight: 600;
     color: var(--text-secondary);
@@ -98,26 +146,30 @@ import DestinationCard from './DestinationCard.astro';
 
   .explorer__icon {
     position: absolute;
-    left: 1rem;
+    left: 0;
     top: 50%;
     transform: translateY(-50%);
     color: var(--text-secondary);
     pointer-events: none;
   }
 
+  /* A ruled field, like a line on a form in a field notebook, rather than a boxed input. */
   .explorer__field input {
     width: 100%;
     min-height: 3.25rem;
-    padding: 0.75rem 1rem 0.75rem 2.75rem;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-control);
-    background: var(--ivory);
-    font-size: 1rem;
+    padding: 0.75rem 0 0.75rem 1.9rem;
+    border: 0;
+    border-bottom: 1px solid var(--border-strong);
+    border-radius: 0;
+    background: transparent;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
     transition: border-color var(--dur-hover) var(--ease-out);
   }
 
   .explorer__field input::placeholder {
     color: var(--text-secondary);
+    font-style: italic;
   }
 
   .explorer__field input:hover {
@@ -125,9 +177,54 @@ import DestinationCard from './DestinationCard.astro';
   }
 
   .explorer__field input:focus-visible {
-    outline: 2px solid var(--clay);
-    outline-offset: 1px;
-    border-color: var(--forest);
+    outline: none;
+    border-color: var(--clay);
+    box-shadow: 0 1px 0 0 var(--clay);
+  }
+
+  .explorer__map {
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+
+  .explorer__caption {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: var(--step--1);
+    color: var(--text-secondary);
+  }
+
+  .explorer__caption-mark {
+    flex: none;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--clay);
+    box-shadow: 0 0 0 2px var(--ivory);
+  }
+
+  @media (min-width: 64rem) {
+    .explorer__top {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: var(--column-gap);
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .explorer__map {
+      position: sticky;
+      top: calc(var(--nav-height) + 1.5rem);
+      padding-top: 4.5rem;
+    }
+  }
+
+  @media (max-width: 63.99rem) {
+    .explorer__map {
+      order: -1;
+    }
   }
 
   .explorer__status {
@@ -136,8 +233,10 @@ import DestinationCard from './DestinationCard.astro';
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 1.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--border);
+    padding-block: 1.25rem;
+    margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border);
   }
 
   .explorer__count {

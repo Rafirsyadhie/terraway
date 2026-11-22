@@ -1,4 +1,5 @@
 ---
+import SeasonStrip from '../../components/common/SeasonStrip.astro';
 import Chapter from '../../components/common/Chapter.astro';
 import ClosingCta from '../../components/common/ClosingCta.astro';
 import Gallery from '../../components/common/Gallery.astro';
@@ -9,9 +10,12 @@ import DestinationCard from '../../components/destinations/DestinationCard.astro
 import JourneyCard from '../../components/journeys/JourneyCard.astro';
 import { destinations, getDestination, type Destination } from '../../data/destinations';
 import { getExperience } from '../../data/experiences';
+import { itineraries } from '../../data/itineraries';
 import { journeysFor } from '../../data/journeys';
 import { regionName } from '../../data/taxonomy';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatCoords } from '../../lib/geo';
+import { photoPicker, type PhotoKey } from '../../lib/photos';
 
 export function getStaticPaths() {
   return destinations.map((d) => ({ params: { slug: d.slug }, props: { destination: d } }));
@@ -29,6 +33,26 @@ const mapPoints = [
   { name: d.name, coords: d.coords, note: d.anchor, primary: true },
   ...related.map((r) => ({ name: r.name, coords: r.coords, note: regionName(r.region), href: `/destinations/${r.slug}` })),
 ];
+
+// Photographs: each frame appears once on the page. The hero and the related cards are fixed; the "why" photo,
+// the journey cards and the experience thumbnails take the next unused frame; the gallery gets what is left.
+const pick = photoPicker(d.hero, ...related.map((r) => r.card));
+const inGallery = new Set<PhotoKey>(d.gallery);
+const outsideGalleryFirst = (keys: PhotoKey[]) => [...keys.filter((k) => !inGallery.has(k)), ...keys.filter((k) => inGallery.has(k))];
+const whyPhoto = pick.take(d.card, ...d.gallery) ?? d.card;
+const tripPhotos = trips.map((j) => pick.take(j.card, j.hero, ...(itineraries[j.slug]?.gallery ?? [])) ?? j.card);
+const xpPhotos = xps.map((xp) => pick.take(...outsideGalleryFirst([xp.hero, ...xp.supporting]), ...d.gallery) ?? xp.hero);
+const galleryPhotos = pick.takeAll(d.gallery);
+const showGallery = galleryPhotos.length >= 2;
+
+const chapters = ['overview', 'why', ...(showGallery ? ['gallery'] : []), 'xp', 'journeys', 'travel', 'related'];
+const no = (id: string) => chapters.indexOf(id) + 1;
+
+const ctaPins = [
+  { key: d.slug, name: d.name, coords: d.coords, emphasis: true },
+  ...destinations.filter((x) => x.slug !== d.slug).map((x) => ({ key: x.slug, name: x.name, coords: x.coords })),
+];
+
 const facts = [
   { label: 'Best time', value: d.facts.bestTime },
   { label: 'Getting there', value: d.facts.gettingThere },
@@ -58,7 +82,7 @@ const facts = [
   <section class="overview section" aria-labelledby="overview-title">
     <div class="container overview__layout">
       <div class="overview__text">
-        <Chapter no={1} label="Overview" />
+        <Chapter no={no('overview')} label="Overview" />
         <h2 id="overview-title" class="visually-hidden">Overview</h2>
         <p class="overview__lead display">{d.intro}</p>
         <div class="body-copy">
@@ -71,7 +95,10 @@ const facts = [
             facts.map((f) => (
               <div class="facts__row">
                 <dt>{f.label}</dt>
-                <dd>{f.value}</dd>
+                <dd>
+                  {f.value}
+                  {f.label === 'Best time' && <SeasonStrip {...d.months} legend class="facts__season" />}
+                </dd>
               </div>
             ))
           }
@@ -84,7 +111,7 @@ const facts = [
   <section class="why section surface-alt" aria-labelledby="why-title">
     <div class="container why__layout">
       <div class="why__head">
-        <Chapter no={2} label="Why explore" />
+        <Chapter no={no('why')} label="Why explore" />
         <h2 id="why-title" class="display h-section">Why <em>{d.name}</em></h2>
       </div>
       <ol class="why__list" role="list">
@@ -98,32 +125,38 @@ const facts = [
           ))
         }
       </ol>
-      <Photo name={d.card} sizes="(min-width: 64rem) 26vw, 70vw" ratio={4 / 5} class="why__photo" />
+      <Photo name={whyPhoto} sizes="(min-width: 64rem) 26vw, 70vw" ratio={4 / 5} class="why__photo" />
     </div>
   </section>
 
-  <section class="section" aria-labelledby="gallery-title">
-    <div class="container">
-      <div class="block-head">
-        <Chapter no={3} label="Gallery" />
-        <h2 id="gallery-title" class="display h-sub">Through the <em>lens</em></h2>
-        <p class="meta">Select a photograph to see it larger. Use the arrow keys to move between them.</p>
-      </div>
-      <Gallery photos={d.gallery} id={`${d.slug}-gallery`} label={`Photographs of ${d.name}`} />
-    </div>
-  </section>
+  {
+    showGallery && (
+      <section class="section" aria-labelledby="gallery-title">
+        <div class="container">
+          <div class="block-head">
+            <Chapter no={no('gallery')} label="Gallery" />
+            <h2 id="gallery-title" class="display h-sub">
+              Through the <em>lens</em>
+            </h2>
+            <p class="meta">Select a photograph to see it larger. Use the arrow keys to move between them.</p>
+          </div>
+          <Gallery photos={galleryPhotos} id={`${d.slug}-gallery`} label={`Photographs of ${d.name}`} />
+        </div>
+      </section>
+    )
+  }
 
   <section class="xp-avail section--tight surface-alt" aria-labelledby="xp-title">
     <div class="container">
       <div class="block-head">
-        <Chapter no={4} label="Available experiences" />
+        <Chapter no={no('xp')} label="Available experiences" />
         <h2 id="xp-title" class="display h-sub">Ways to travel <em>here</em></h2>
       </div>
       <ul class="xp-avail__list" role="list">
         {
-          xps.map((xp) => (
+          xps.map((xp, i) => (
             <li class="xp-avail__item">
-              <Photo name={xp.hero} sizes="120px" ratio={1} alt="" maxWidth={360} class="xp-avail__thumb" />
+              <Photo name={xpPhotos[i]} sizes="120px" ratio={1} alt="" maxWidth={360} class="xp-avail__thumb" />
               <div>
                 <h3 class="xp-avail__name display">
                   <a href={`/experiences#${xp.slug}`}>{xp.name}</a>
@@ -140,14 +173,14 @@ const facts = [
   <section class="section" id="journeys" aria-labelledby="journeys-title">
     <div class="container">
       <div class="block-head">
-        <Chapter no={5} label="Recommended journeys" />
+        <Chapter no={no('journeys')} label="Recommended journeys" />
         <h2 id="journeys-title" class="display h-sub">Journeys to <em>{d.name}</em></h2>
       </div>
       {
         trips.length > 0 ? (
           <div class="trips">
-            {trips.map((j) => (
-              <JourneyCard journey={j} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" shape="standard" />
+            {trips.map((j, i) => (
+              <JourneyCard journey={j} photo={tripPhotos[i]} sizes="(min-width: 64rem) 30vw, (min-width: 48rem) 45vw, 100vw" shape="standard" />
             ))}
           </div>
         ) : (
@@ -167,7 +200,7 @@ const facts = [
   <section class="travel section surface-alt" aria-labelledby="travel-title">
     <div class="container">
       <div class="block-head">
-        <Chapter no={6} label="Travel information" />
+        <Chapter no={no('travel')} label="Travel information" />
         <h2 id="travel-title" class="display h-sub">Before you <em>go</em></h2>
       </div>
       <div class="travel__layout">
@@ -195,7 +228,7 @@ const facts = [
     <div class="container">
       <div class="block-head block-head--row">
         <div>
-          <Chapter no={7} label="Related destinations" />
+          <Chapter no={no('related')} label="Related destinations" />
           <h2 id="related-title" class="display h-sub">If you like <em>{d.name}</em></h2>
         </div>
         <a class="link" href="/destinations">All destinations <span class="link__mark" aria-hidden="true"></span></a>
@@ -207,7 +240,11 @@ const facts = [
   </section>
 
   <ClosingCta
-    photo={d.gallery[1] ?? d.hero}
+    map={{
+      pins: ctaPins,
+      label: `Map of Indonesia marking ${d.name} among the other TERRAWAY destinations`,
+      caption: `${d.name}, ${regionName(d.region)} · ${formatCoords(d.coords)}`,
+    }}
     title={`Thinking about <em>${d.name}</em>?`}
     text="Tell us when you would like to travel and how you like to explore. We will reply with honest advice on timing, logistics and which journey fits."
     primary={{ href: '/contact', label: 'Get in Touch' }}
@@ -216,6 +253,10 @@ const facts = [
 </BaseLayout>
 
 <style>
+  .facts :global(.facts__season) {
+    margin-top: 0.75rem;
+  }
+
   .crumbs ol {
     display: flex;
     flex-wrap: wrap;

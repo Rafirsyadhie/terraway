@@ -1,5 +1,6 @@
 ---
 import { articleCategoryName, formatDate, readingTime, type Article } from '../../data/articles';
+import type { PhotoKey } from '../../lib/photos';
 import Photo from '../common/Photo.astro';
 
 interface Props {
@@ -13,9 +14,11 @@ interface Props {
   index?: number;
   /** name the photo for the card-to-article morph; only when this article appears once on the page */
   morph?: boolean;
+  /** a different photograph when the article's hero is already shown elsewhere on the page */
+  photo?: PhotoKey;
 }
 
-const { article: a, sizes, layout = 'stack', headingLevel = 'h3', class: className, filterable = false, index, morph = false } = Astro.props;
+const { article: a, sizes, layout = 'stack', headingLevel = 'h3', class: className, filterable = false, index, morph = false, photo } = Astro.props;
 const Heading = headingLevel;
 const ratio = layout === 'feature' ? 3 / 2 : layout === 'row' ? 1 : 4 / 3;
 const minutes = readingTime(a);
@@ -28,7 +31,7 @@ const minutes = readingTime(a);
   data-search={filterable ? [a.title, a.dek, articleCategoryName(a.category)].join(' ').toLowerCase() : undefined}
   data-slot={index}
 >
-  <Photo name={a.hero} sizes={sizes} ratio={ratio} zoom class="article-card__photo" transitionName={morph ? `article-${a.slug}` : undefined} />
+  <Photo name={photo ?? a.hero} sizes={sizes} ratio={ratio} zoom class="article-card__photo" transitionName={morph ? `article-${a.slug}` : undefined} />
   <div class="article-card__body">
     <p class="article-card__meta">
       <span class="article-card__cat">{articleCategoryName(a.category)}</span>

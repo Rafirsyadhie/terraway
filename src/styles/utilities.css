@@ -264,6 +264,7 @@
 .photo {
   position: relative;
   overflow: hidden;
+  /* overridden per photo with its own dominant colour (Photo.astro), so a loading frame is never blank */
   background: var(--linen);
 }
 

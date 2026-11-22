@@ -1,27 +1,34 @@
 ---
-/** A single-choice facet rendered as native radio buttons styled as chips (keyboard: arrow keys move, Tab leaves). */
+/**
+ * A single-choice facet rendered as native radio buttons (keyboard: arrow keys move, Tab leaves).
+ * "chips" draws bordered chips; "index" draws a ruled typographic list with a count per option, like a book index.
+ */
 interface Props {
   name: string;
   legend: string;
   options: readonly { slug: string; name: string }[];
   allLabel?: string;
+  variant?: 'chips' | 'index';
+  /** items per option, shown by the index variant */
+  counts?: Record<string, number>;
 }
 
-const { name, legend, options, allLabel = 'All' } = Astro.props;
+const { name, legend, options, allLabel = 'All', variant = 'chips', counts } = Astro.props;
+const total = counts ? Object.values(counts).reduce((s, n) => s + n, 0) : undefined;
+const all = [{ slug: 'all', name: allLabel, count: total }, ...options.map((o) => ({ ...o, count: counts?.[o.slug] }))];
 ---
 
-<fieldset class="chips">
+<fieldset class:list={['chips', `chips--${variant}`]}>
   <legend class="chips__legend">{legend}</legend>
   <div class="chips__row">
-    <label class="chip">
-      <input type="radio" name={name} value="all" checked />
-      <span>{allLabel}</span>
-    </label>
     {
-      options.map((o) => (
+      all.map((o) => (
         <label class="chip">
-          <input type="radio" name={name} value={o.slug} />
-          <span>{o.name}</span>
+          <input type="radio" name={name} value={o.slug} checked={o.slug === 'all'} />
+          <span>
+            <span class="chip__name">{o.name}</span>
+            {variant === 'index' && o.count !== undefined && <span class="chip__count">{o.count}</span>}
+          </span>
         </label>
       ))
     }
@@ -63,7 +70,7 @@ const { name, legend, options, allLabel = 'All' } = Astro.props;
     cursor: pointer;
   }
 
-  .chip span {
+  .chip > span {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
@@ -80,7 +87,7 @@ const { name, legend, options, allLabel = 'All' } = Astro.props;
       color var(--dur-hover) var(--ease-out);
   }
 
-  .chip:hover span {
+  .chip:hover > span {
     border-color: var(--forest);
   }
 
@@ -93,5 +100,86 @@ const { name, legend, options, allLabel = 'All' } = Astro.props;
   .chip input:focus-visible + span {
     outline: 2px solid var(--clay);
     outline-offset: 2px;
+  }
+
+  /* ---------- Index variant: a ruled list, the chosen line set in italic with a clay route stop ---------- */
+
+  .chips--index .chips__row {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .chips--index .chip > span {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 0 0.6rem 1.35rem;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    position: relative;
+    font-size: var(--step-0);
+    font-weight: 400;
+    white-space: normal;
+  }
+
+  .chips--index .chip > span::before {
+    content: '';
+    position: absolute;
+    left: 0.15rem;
+    top: 50%;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: -0.25rem;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    transition:
+      background-color var(--dur-hover) var(--ease-out),
+      border-color var(--dur-hover) var(--ease-out);
+  }
+
+  .chips--index .chip__count {
+    margin-left: auto;
+    font-size: var(--step--1);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+
+  .chips--index .chip:hover > span {
+    background: transparent;
+    color: var(--text-accent-strong);
+  }
+
+  .chips--index .chip:hover > span::before {
+    border-color: var(--clay);
+  }
+
+  .chips--index .chip input:checked + span {
+    background: transparent;
+    color: var(--text-accent-strong);
+  }
+
+  .chips--index .chip input:checked + span .chip__name {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.1em;
+  }
+
+  .chips--index .chip input:checked + span::before {
+    background: var(--clay);
+    border-color: var(--clay);
+  }
+
+  .chips--index .chip input:focus-visible + span {
+    outline-offset: -2px;
+  }
+
+  @media (max-width: 63.99rem) {
+    .chips--index .chips__row {
+      grid-template-columns: 1fr 1fr;
+      column-gap: clamp(1rem, 4vw, 2rem);
+    }
   }
 </style>

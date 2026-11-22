@@ -36,7 +36,7 @@ export const journeys: Journey[] = [
     mainExperience: 'Reef snorkelling and island homestays',
     summary:
       'Eight days across the Dampier Strait and the karst of Piaynemo, staying with Papuan families and snorkelling some of the richest reefs on Earth.',
-    card: 'raja-karst-tall',
+    card: 'raja-cave',
     hero: 'raja-piaynemo',
     season: 'October to April',
     groupSize: '2 to 8 guests',
@@ -53,7 +53,7 @@ export const journeys: Journey[] = [
     mainExperience: 'Sailing, dragon walks and drift snorkels',
     summary:
       'Four nights aboard a traditional two-masted boat, with ranger-led dragon walks, a sunrise climb on Padar and quiet anchorages after the day boats leave.',
-    card: 'komodo-padar',
+    card: 'phinisi-sunset',
     hero: 'phinisi-sunset',
     season: 'April to December',
     groupSize: '2 to 10 guests',
@@ -151,7 +151,7 @@ export const journeys: Journey[] = [
     mainExperience: 'River boat life and orangutan stations',
     summary:
       'Three nights on a wooden river boat into Tanjung Puting, sleeping on deck and spending afternoons at the forest feeding stations.',
-    card: 'tp-rope',
+    card: 'klotok-river',
     hero: 'tp-mother',
     season: 'May to October',
     groupSize: '2 to 6 guests',
@@ -243,3 +243,21 @@ export const durationBands = [
   { slug: 'medium', name: '5 to 6 days', test: (d: number) => d >= 5 && d <= 6 },
   { slug: 'long', name: '7 days or more', test: (d: number) => d >= 7 },
 ] as const;
+
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+
+/** "April to June, September to December" -> [4, 5, 6, 9, 10, 11, 12]. Throws on anything it cannot read. */
+export function seasonMonths(season: string): number[] {
+  const out: number[] = [];
+  for (const part of season.split(/,|\band\b/)) {
+    const m = part.trim().toLowerCase().match(/^(\w+) to (\w+)$/);
+    const from = m ? MONTHS.indexOf(m[1]) + 1 : 0;
+    const to = m ? MONTHS.indexOf(m[2]) + 1 : 0;
+    if (!from || !to) throw new Error(`Cannot read season "${season}"`);
+    for (let x = from; ; x = (x % 12) + 1) {
+      out.push(x);
+      if (x === to) break;
+    }
+  }
+  return out;
+}

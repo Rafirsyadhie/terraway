@@ -1,4 +1,5 @@
 ---
+import DifficultyMeter from '../../components/journeys/DifficultyMeter.astro';
 import Chapter from '../../components/common/Chapter.astro';
 import ClosingCta from '../../components/common/ClosingCta.astro';
 import FilterChips from '../../components/common/FilterChips.astro';
@@ -24,13 +25,13 @@ const experienceOptions = experiences.map((x) => ({ slug: x.slug, name: x.name }
   title="Journeys"
   description="Twelve curated journeys across Indonesia with day-by-day itineraries, route maps and illustrative prices. Search and filter by destination, duration, budget, difficulty and experience."
   navTone="overlay"
-  ogPhoto="phinisi-sunset"
+  ogPhoto="rinjani-trail"
 >
   <PageHero
     kicker="Journeys"
     title="Every route, walked <em>first</em>"
     lede="Twelve journeys across Indonesia, each one travelled by our team and local partners before anyone else. Compare them by length, pace and price, then open one to see every day of it."
-    photo="phinisi-sunset"
+    photo="rinjani-trail"
   />
 
   <section class="j-intro section--tight" aria-label="About these journeys">
@@ -56,7 +57,7 @@ const experienceOptions = experiences.map((x) => ({ slug: x.slug, name: x.name }
         <dl class="j-feature__facts">
           <div><dt>Destination</dt><dd>{featuredPlace.name}</dd></div>
           <div><dt>Duration</dt><dd>{featured.days} days</dd></div>
-          <div><dt>Difficulty</dt><dd>{difficultyName(featured.difficulty)}</dd></div>
+          <div><dt>Difficulty</dt><dd><DifficultyMeter level={featured.difficulty} />{difficultyName(featured.difficulty)}</dd></div>
           <div><dt>From</dt><dd>{formatPrice(featured.priceFrom)} <span class="j-note">illustrative</span></dd></div>
           <div><dt>Experience</dt><dd>{getExperience(featured.experience).name}</dd></div>
           <div><dt>Best season</dt><dd>{featured.season}</dd></div>
@@ -184,13 +185,14 @@ const experienceOptions = experiences.map((x) => ({ slug: x.slug, name: x.name }
     display: none;
   }
 
+  /* Ruled, not boxed: the same field-notebook treatment as the destinations explorer. */
   .j-filters {
     display: grid;
     gap: 1.5rem;
-    padding: clamp(1.25rem, 3vw, 2rem);
+    padding-block: clamp(1.25rem, 3vw, 2rem);
     margin-bottom: clamp(2.5rem, 5vw, 4rem);
-    background: var(--surface-card);
-    border: 1px solid var(--border);
+    border-top: 1px solid var(--border-strong);
+    border-bottom: 1px solid var(--border);
   }
 
   .j-filters__label {

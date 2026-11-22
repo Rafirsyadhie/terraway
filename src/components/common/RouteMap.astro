@@ -326,8 +326,12 @@ const hasApprox = points.some((p) => p.approx);
     background: var(--linen);
   }
 
+  /*
+   * Tiles drawn almost monochrome and warm, so the clay route and markers are the only colour on the map: the
+   * standard OSM palette (blue water, pink and orange roads, dashed ferry lines) otherwise competes with the route.
+   */
   .route-map :global(.leaflet-tile-pane) {
-    filter: sepia(0.28) saturate(0.72) brightness(1.02);
+    filter: grayscale(1) sepia(0.32) contrast(0.86) brightness(1.06);
   }
 
   .route-map :global(.tw-marker) {

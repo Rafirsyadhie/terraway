@@ -1,7 +1,23 @@
 import type { LatLng } from '../lib/geo';
 import type { PhotoKey } from '../lib/photos';
 import type { ExperienceSlug } from './experiences';
-import type { CategorySlug, RegionSlug } from './taxonomy';
+import { categoryName, regionName, type CategorySlug, type RegionSlug } from './taxonomy';
+
+export interface SeasonMonths {
+  best: number[];
+  /** good for a particular reason (green hills, a festival, still possible year-round) */
+  good?: number[];
+  /** closed to visitors */
+  closed?: number[];
+}
+
+const span = (from: number, to: number) => {
+  const out: number[] = [];
+  for (let m = from; ; m = (m % 12) + 1) {
+    out.push(m);
+    if (m === to) return out;
+  }
+};
 
 export interface Destination {
   slug: string;
@@ -24,6 +40,8 @@ export interface Destination {
   gallery: PhotoKey[];
   experiences: ExperienceSlug[];
   facts: { bestTime: string; gettingThere: string; time: string; terrain: string };
+  /** the best-time line as months (1-12), drawn as a calendar strip; must agree with facts.bestTime */
+  months: SeasonMonths;
   notes: string[];
   related: string[];
 }
@@ -50,9 +68,10 @@ export const destinations: Destination[] = [
       { title: 'Village homestays', text: 'Simple stilt bungalows run by Papuan families, where meals are whatever came in on the boat and the house reef starts at the ladder.' },
     ],
     hero: 'raja-piaynemo',
-    card: 'raja-karst-tall',
+    card: 'raja-aerial',
     gallery: ['raja-piaynemo', 'raja-cave', 'raja-shore', 'raja-phinisi', 'raja-aerial', 'raja-lagoon'],
     experiences: ['island-ocean', 'remote-escapes'],
+    months: { best: span(10, 4) },
     facts: {
       bestTime: 'October to April, when seas are calmest',
       gettingThere: 'Fly to Sorong, then a two-hour fast ferry to Waisai',
@@ -90,6 +109,7 @@ export const destinations: Destination[] = [
     card: 'komodo-dragon',
     gallery: ['komodo-padar', 'komodo-dragon-shore', 'komodo-pink', 'komodo-sandbar', 'komodo-padar-green', 'phinisi-sunset'],
     experiences: ['island-ocean', 'wild-wilderness'],
+    months: { best: span(4, 12), good: [3] },
     facts: {
       bestTime: 'April to December; March to June for green hills',
       gettingThere: 'Direct flights from Bali or Jakarta to Labuan Bajo',
@@ -125,8 +145,9 @@ export const destinations: Destination[] = [
     ],
     hero: 'flores-waerebo',
     card: 'flores-waerebo-roof',
-    gallery: ['flores-waerebo', 'flores-kelimutu', 'flores-waerebo-cloud', 'flores-kelimutu-dawn', 'flores-waerebo-roof'],
+    gallery: ['flores-waerebo', 'flores-kelimutu', 'flores-waerebo-cloud', 'flores-kelimutu-dawn', 'flores-waerebo-roof', 'flores-kelimutu-cliff'],
     experiences: ['culture-heritage', 'mountains-highlands', 'remote-escapes'],
+    months: { best: span(5, 10) },
     facts: {
       bestTime: 'May to October; Kelimutu is clearest in the dry season',
       gettingThere: 'Fly into Labuan Bajo, travel overland east, fly out from Ende or Maumere',
@@ -162,8 +183,9 @@ export const destinations: Destination[] = [
     ],
     hero: 'rinjani-lake',
     card: 'rinjani-shadow',
-    gallery: ['rinjani-lake', 'rinjani-shadow', 'rinjani-rim', 'rinjani-trail', 'rinjani-sembalun'],
+    gallery: ['rinjani-lake', 'rinjani-shadow', 'rinjani-rim', 'rinjani-trail', 'rinjani-camp', 'rinjani-sembalun', 'rinjani-summit-view'],
     experiences: ['mountains-highlands'],
+    months: { best: span(4, 12), closed: span(1, 3) },
     facts: {
       bestTime: 'April to December; the park usually closes January to March',
       gettingThere: 'Fly to Lombok, then about three hours by road to Sembalun or Senaru',
@@ -201,6 +223,7 @@ export const destinations: Destination[] = [
     card: 'sumba-village',
     gallery: ['sumba-wairinding', 'sumba-village', 'sumba-horses', 'sumba-hills', 'sumba-lagoon', 'sumba-river'],
     experiences: ['culture-heritage', 'remote-escapes'],
+    months: { best: span(5, 10), good: [2, 3] },
     facts: {
       bestTime: 'May to October for golden savanna; February to March for Pasola',
       gettingThere: 'Fly from Bali to Waingapu in the east or Tambolaka in the west',
@@ -238,6 +261,7 @@ export const destinations: Destination[] = [
     card: 'bromo-dawn-tall',
     gallery: ['bromo-sunrise', 'ijen-fire', 'bromo-mist', 'ijen-lake', 'bromo-caldera', 'ijen-walkers'],
     experiences: ['mountains-highlands'],
+    months: { best: span(4, 10) },
     facts: {
       bestTime: 'April to October; mornings are clearest',
       gettingThere: 'Fly to Surabaya or Malang; leave via Banyuwangi for Bali',
@@ -275,6 +299,7 @@ export const destinations: Destination[] = [
     card: 'toraja-roofs',
     gallery: ['toraja-tongkonan', 'toraja-taotao', 'toraja-valley', 'toraja-mist', 'toraja-buffalo', 'toraja-roofs'],
     experiences: ['culture-heritage'],
+    months: { best: span(6, 9) },
     facts: {
       bestTime: 'June to September, when many ceremonies follow the harvest',
       gettingThere: 'Fly to Makassar, then a scenic eight-hour drive or a short connecting flight',
@@ -310,8 +335,9 @@ export const destinations: Destination[] = [
     ],
     hero: 'waka-reef',
     card: 'waka-anemone',
-    gallery: ['waka-reef', 'waka-anemone', 'waka-shallows', 'waka-light'],
+    gallery: ['waka-reef', 'waka-anemone', 'waka-shallows', 'waka-path', 'waka-light', 'waka-school'],
     experiences: ['island-ocean', 'remote-escapes'],
+    months: { best: [...span(4, 6), ...span(9, 12)] },
     facts: {
       bestTime: 'April to June and September to December for the calmest water',
       gettingThere: 'Fly via Makassar or Kendari to Wangi-Wangi, then by boat',
@@ -347,8 +373,9 @@ export const destinations: Destination[] = [
     ],
     hero: 'tp-mother',
     card: 'tp-rope',
-    gallery: ['tp-mother', 'tp-rope', 'tp-feeding', 'tp-gibbon'],
+    gallery: ['tp-mother', 'tp-rope', 'klotok-river', 'tp-feeding', 'tp-gibbon'],
     experiences: ['wild-wilderness'],
+    months: { best: span(5, 10) },
     facts: {
       bestTime: 'May to October; the dry season brings clearer river travel',
       gettingThere: 'Fly via Jakarta or Surabaya to Pangkalan Bun, then 20 minutes to Kumai harbour',
@@ -369,7 +396,7 @@ export const destinations: Destination[] = [
     area: 'North Sumatra and Aceh',
     categories: ['wilderness', 'mountains'],
     anchor: 'Bukit Lawang',
-    coords: [-3.5528, 98.1197],
+    coords: [3.5528, 98.1197],
     summary: 'Primary rainforest on the edge of the Bohorok River, one of the last places where Sumatran orangutans live wild.',
     intro:
       'Gunung Leuser National Park covers a vast stretch of northern Sumatra, from the coast to mountains over three thousand metres high. It is one of the few places on Earth where orangutans, tigers, elephants and rhinoceros still share the same forest.',
@@ -386,6 +413,7 @@ export const destinations: Destination[] = [
     card: 'leuser-mother',
     gallery: ['leuser-canopy', 'leuser-mother', 'leuser-branch', 'leuser-feeding'],
     experiences: ['wild-wilderness'],
+    months: { best: span(2, 6), good: [1, ...span(7, 12)] },
     facts: {
       bestTime: 'Year-round; drier from February to June',
       gettingThere: 'Fly to Medan (Kualanamu), then three to four hours by road',
@@ -423,6 +451,7 @@ export const destinations: Destination[] = [
     card: 'toba-batak-roof',
     gallery: ['toba-aerial', 'toba-holbung', 'toba-batak-roof', 'toba-caldera', 'toba-mist', 'toba-boats'],
     experiences: ['culture-heritage', 'mountains-highlands'],
+    months: { best: span(5, 9) },
     facts: {
       bestTime: 'May to September, the drier months',
       gettingThere: 'Fly to Silangit, or to Medan and drive about five hours; ferry to Samosir',
@@ -460,6 +489,7 @@ export const destinations: Destination[] = [
     card: 'banda-gunung-api-tall',
     gallery: ['banda-gunung-api', 'banda-neira', 'banda-gunung-api-tall'],
     experiences: ['remote-escapes', 'culture-heritage', 'island-ocean'],
+    months: { best: [...span(10, 12), 3, 4] },
     facts: {
       bestTime: 'October to December and March to April; seas are rough June to August',
       gettingThere: 'Fly to Ambon, then a long day by fast boat or an occasional small flight',
@@ -476,3 +506,7 @@ export const destinations: Destination[] = [
 ];
 
 export const getDestination = (slug: string) => destinations.find((d) => d.slug === slug);
+
+/** Lowercase text the destination filter searches; shared by the cards and the overview map pins. */
+export const destinationSearchText = (d: Destination) =>
+  [d.name, d.area, regionName(d.region), d.summary, d.intro, d.anchor, ...d.categories.map(categoryName)].join(' ').toLowerCase();

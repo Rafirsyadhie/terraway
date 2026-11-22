@@ -15,13 +15,39 @@ interface Props {
 }
 
 const { photos, id, label } = Astro.props;
-// Layout pattern: shapes cycle so the grid reads like a magazine spread rather than a wall of equal tiles.
-const shapes = ['g-wide', 'g-tall', 'g-std', 'g-std', 'g-tall', 'g-wide'];
-const ratioFor: Record<string, number> = { 'g-wide': 3 / 2, 'g-tall': 4 / 5, 'g-std': 4 / 3 };
-const items = photos.map((key) => {
+
+/*
+ * Layout: rows of two that change shape (7/5, 6/6, 5/7), so the grid reads like a magazine spread rather than a wall
+ * of equal tiles. An odd count opens with one full-width plate, chosen as the most panoramic frame, so no row is
+ * ever left half empty. Within a row the more upright photograph takes the tall slot.
+ */
+const aspect = (k: PhotoKey) => getPhoto(k).width / getPhoto(k).height;
+const ordered = [...photos];
+const layout: { key: PhotoKey; shape: string; offset: boolean }[] = [];
+if (ordered.length % 2 === 1) {
+  const lead = ordered.reduce((best, k) => (aspect(k) > aspect(best) ? k : best), ordered[0]);
+  ordered.splice(ordered.indexOf(lead), 1);
+  layout.push({ key: lead, shape: 'g-full', offset: false });
+}
+const rowShapes = [
+  ['g-wide', 'g-tall'],
+  ['g-std', 'g-std'],
+  ['g-tall', 'g-wide'],
+];
+for (let i = 0, row = 0; i < ordered.length; i += 2, row++) {
+  const [s1, s2] = rowShapes[row % rowShapes.length];
+  let [a, b] = [ordered[i], ordered[i + 1]];
+  const tallFirst = s1 === 'g-tall';
+  if (s1 !== s2 && (tallFirst ? aspect(a) > aspect(b) : aspect(a) < aspect(b))) [a, b] = [b, a];
+  layout.push({ key: a, shape: s1, offset: false }, { key: b, shape: s2, offset: true });
+}
+const ratioFor: Record<string, number> = { 'g-full': 21 / 9, 'g-wide': 3 / 2, 'g-tall': 4 / 5, 'g-std': 4 / 3 };
+const items = layout.map(({ key, shape, offset }) => {
   const p = getPhoto(key);
   return {
     key,
+    shape,
+    offset,
     caption: p.caption,
     src: photoUrl(p, { width: 1600 }),
     srcset: photoSrcset(p, { maxWidth: 2400 }),
@@ -35,11 +61,11 @@ const items = photos.map((key) => {
   <ul class="gallery__grid" role="list" aria-label={label}>
     {
       items.map((item, i) => {
-        const shape = shapes[i % shapes.length];
+        const shape = item.shape;
         return (
-          <li class:list={['gallery__item', shape]}>
+          <li class:list={['gallery__item', shape, { 'g-offset': item.offset }]}>
             <button class="gallery__open" type="button" data-index={i} aria-label={`Open photo ${i + 1} of ${items.length}: ${item.caption}`}>
-              <Photo name={item.key} sizes="(min-width: 64rem) 40vw, (min-width: 48rem) 50vw, 100vw" ratio={ratioFor[shape]} zoom alt="" />
+              <Photo name={item.key} sizes={shape === 'g-full' ? '(min-width: 90rem) 1312px, 100vw' : '(min-width: 64rem) 40vw, (min-width: 48rem) 50vw, 100vw'} ratio={ratioFor[shape]} zoom alt="" />
             </button>
           </li>
         );
@@ -164,8 +190,12 @@ const items = photos.map((key) => {
       grid-column: span 4;
     }
 
-    .g-wide {
+    .gallery__item.g-full {
       grid-column: 1 / -1;
+    }
+
+    .gallery__item.g-offset {
+      margin-top: 2rem;
     }
   }
 
@@ -182,8 +212,7 @@ const items = photos.map((key) => {
       grid-column: span 6;
     }
 
-    .gallery__item:nth-child(6n + 2),
-    .gallery__item:nth-child(6n + 4) {
+    .gallery__item.g-offset {
       margin-top: 3rem;
     }
   }

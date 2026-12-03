@@ -91,12 +91,11 @@ h4 {
   line-height: var(--leading-snug);
 }
 
-h1 em,
-h2 em,
-h3 em,
-.display em {
-  font-style: italic;
-  font-weight: 400;
+/* No italics anywhere: emphasis keeps the surrounding type. */
+em,
+i,
+cite {
+  font-style: normal;
 }
 
 p {

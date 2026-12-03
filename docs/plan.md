@@ -20,7 +20,7 @@ places, in an organic-editorial travel-magazine language, dial **ENERGY 3 / RHYT
    (`8°39′S 119°35′E`). It appears on heroes, cards and map popups, and ties the site to real geography.
 2. **The route line.** A thin dashed clay line with round stops. It connects the journeys on the homepage, becomes the
    day-by-day itinerary spine, and is drawn the same way on the Leaflet map. Same mark in three places.
-3. **Chapter numbering.** Sections are numbered like a magazine feature (`No. 03`) in Playfair italic.
+3. **Chapter numbering.** Sections are numbered like a magazine feature (`No. 03`) in Playfair Display.
 
 ## Decisions (one line each)
 

@@ -97,7 +97,7 @@ Defined as CSS custom properties in `src/styles/tokens.css`.
   Burnt Clay `#B16F4A` (the single accent), Sage `#778477`, Earth Taupe `#A99B7F`, Charcoal `#34342E`.
 - **Contrast:** the brief's accent and secondary text colours fall just under WCAG AA at small sizes, so darker
   same-hue steps are used for small text (`#8F4F33`, `#5C5B52`, and `#C9C1AE` / `#D99A73` on forest).
-- **Type:** Playfair Display for editorial headlines (italic for the accent word), DM Sans for everything else, on a
+- **Type:** Playfair Display for editorial headlines (no italics), DM Sans for everything else, on a
   fluid scale with moderate display sizes.
 - **Grid:** 4 / 8 / 12 columns, 1440px maximum width, 20px to 80px gutters.
 - **Identity motif:** real coordinates set as field-note labels, and a dashed clay "route line" that appears on the

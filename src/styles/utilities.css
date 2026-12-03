@@ -93,7 +93,6 @@
 
 .chapter__no {
   font-family: var(--font-display);
-  font-style: italic;
   font-size: 1.15em;
   color: var(--text-accent-strong);
   white-space: nowrap;

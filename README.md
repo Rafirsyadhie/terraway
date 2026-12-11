@@ -39,8 +39,8 @@ npm run preview    # serve the production build on http://localhost:4321
 ```
 
 The output in `dist/` is plain static HTML, CSS and a little JavaScript, deployable to any static host (Netlify,
-Vercel, Cloudflare Pages, GitHub Pages). Before deploying, set `site` in `astro.config.mjs` and the `Sitemap:` line
-in `public/robots.txt` to the real domain.
+Vercel, Cloudflare Pages, GitHub Pages). It is deployed on Vercel; if the domain changes, update `site` in
+`astro.config.mjs` and the `Sitemap:` line in `public/robots.txt`.
 
 ## Stack
 

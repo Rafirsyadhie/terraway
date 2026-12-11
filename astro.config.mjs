@@ -2,8 +2,8 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  // Set this to the real domain once the site is deployed (used for canonical URLs and the sitemap).
-  site: 'https://terraway.example',
+  // The deployed domain (used for canonical URLs and the sitemap).
+  site: 'https://terraway-liart.vercel.app',
   trailingSlash: 'ignore',
   // Passes a parent's scope along with a class prop, so parents can position child components with scoped CSS.
   scopedStyleStrategy: 'class',

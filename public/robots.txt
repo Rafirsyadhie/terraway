@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://terraway.example/sitemap.xml
+Sitemap: https://terraway-liart.vercel.app/sitemap.xml
